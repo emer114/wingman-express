@@ -85,7 +85,7 @@ function renderProducts() {
         const card = document.createElement('div');
         card.className = 'menu-card';
         card.onclick = () => addToCart(p);
-        const imgPath = `image/orderlist/${p.itemcode.toLowerCase()}`;
+        const imgPath = `image/orderlist/${p.itemcode}`;
         card.innerHTML = `
             <div class="card-img-box">
                 <img src="${imgPath}.webp" onerror="this.onerror=null; this.src='${imgPath}.jpg';" alt="${escapeHtml(p.itemname)}" style="width:100%; height:100%; object-fit:cover;">
