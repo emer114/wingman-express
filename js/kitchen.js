@@ -41,7 +41,6 @@ tabBtns.forEach(btn => {
 
 // --- Load Orders from Supabase ---
 async function loadKitchenOrders() {
-    // I-load din ang products para makuha ang product id ng mga items sa order
     const { data, error } = await supabaseClient
         .from('deliveryorders')
         .select('*, customers(fullname), orderdetails(quantity, productid, products(itemname))')
@@ -141,11 +140,10 @@ function openCancelModal(orderId) {
     const choicesBox = document.getElementById('cancelChoices');
     choicesBox.innerHTML = '';
 
-    // Ilagay ang checkboxes para sa bawat item sa order
     cancelTargetOrder.orderdetails.forEach((d, idx) => {
         const itemId = `cx-${idx}`;
         const itemName = d.products?.itemname || 'Item';
-        
+
         const label = document.createElement('label');
         label.className = 'check-row';
         label.setAttribute('for', itemId);
@@ -165,34 +163,26 @@ function updateCancelConfirmState() {
     document.getElementById('cancelConfirm').disabled = checkedBoxes.length === 0;
 }
 
-// Button "Go back" sa modal
 document.getElementById('cancelBack').addEventListener('click', () => {
     document.getElementById('cancelDialog').close();
     cancelTargetOrder = null;
 });
 
-// Button "Cancel order" sa modal
 document.getElementById('cancelConfirm').addEventListener('click', async () => {
     if (!cancelTargetOrder) return;
 
     const checkedBoxes = document.querySelectorAll('#cancelChoices input:checked');
     const selectedProductIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
 
-    // 1. I-set ang mga napiling produkto bilang Sold Out (isavailable = false) sa products table
+    // Mark selected products as Sold Out (isavailable = false)
     for (let pId of selectedProductIds) {
-        await supabaseClient
-            .from('products')
-            .update({ isavailable: false })
-            .eq('productid', pId);
+        await supabaseClient.from('products').update({ isavailable: false }).eq('productid', pId);
     }
 
-    // 2. I-cancel ang order sa deliveryorders table
+    // Cancel the order
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ 
-            orderstatus: 'Cancelled', 
-            cancelreason: 'Food not available' 
-        })
+        .update({ orderstatus: 'Cancelled', cancelreason: 'Food not available' })
         .eq('orderid', cancelTargetOrder.orderid);
 
     document.getElementById('cancelDialog').close();
@@ -200,14 +190,13 @@ document.getElementById('cancelConfirm').addEventListener('click', async () => {
     if (error) {
         alert('Error cancelling order: ' + error.message);
     } else {
-        showToast(`Order WX-${1000 + cancelTargetOrder.orderid} cancelled and items marked as Sold Out.`);
+        showToast(`Order WX-${1000 + cancelTargetOrder.orderid} cancelled. Items marked Sold Out.`);
         loadKitchenOrders();
     }
 
     cancelTargetOrder = null;
 });
 
-// Toast notification helper
 function showToast(msg) {
     const t = document.getElementById('toast');
     if (!t) return;
@@ -252,7 +241,6 @@ function renderMenu() {
     });
 }
 
-// --- Toggle Product Availability ---
 async function toggleAvailability(productId, currentAvailable) {
     const newStatus = !currentAvailable;
     const { error } = await supabaseClient
