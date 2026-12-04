@@ -50,7 +50,7 @@ async function loadKitchenOrders() {
         return;
     }
 
-    orders = (data || []).filter(o => o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
+    orders = data || [];
     renderOrders();
 }
 
@@ -59,53 +59,64 @@ function renderOrders() {
     colPrep.innerHTML = '';
     colOut.innerHTML = '';
 
-    let pending = 0, prep = 0, out = 0;
+    let pending = 0, prep = 0, out = 0, completed = 0, cancelled = 0;
 
     orders.forEach(o => {
-        // Build items list properly
+        if (o.orderstatus === 'Completed') { completed++; return; }
+        if (o.orderstatus === 'Cancelled') { cancelled++; return; }
+
         let itemsHtml = '';
         if (o.orderdetails && o.orderdetails.length > 0) {
             o.orderdetails.forEach(d => {
-                itemsHtml += `<li>${d.quantity}× ${d.products ? d.products.itemname : 'Item'}</li>`;
+                itemsHtml += `<li><strong>${d.quantity}×</strong> ${d.products ? d.products.itemname : 'Item'}</li>`;
             });
         }
 
-        const card = document.createElement('div');
+        const card = document.createElement('article');
         card.className = 'order-card';
 
         let actionButtons = '';
         if (o.orderstatus === 'Pending Delivery') {
             actionButtons = `
-                <button class="btn-start" onclick="updateOrderStatus(${o.orderid}, 'In Preparation')">Start Preparing</button>
-                <button class="btn-cancel" onclick="cancelOrder(${o.orderid})">Cancel Order</button>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="updateOrderStatus(${o.orderid}, 'In Preparation')">Start Preparing</button>
+                </div>
+                <button class="btn btn-out" onclick="cancelOrder(${o.orderid})">Food not available</button>
             `;
+            pending++;
         } else if (o.orderstatus === 'In Preparation') {
-            actionButtons = `<button class="btn-go" onclick="updateOrderStatus(${o.orderid}, 'Out for Delivery')">Hand to Rider</button>`;
+            actionButtons = `
+                <div class="actions">
+                    <button class="btn btn-go" onclick="updateOrderStatus(${o.orderid}, 'Out for Delivery')">Hand to Rider</button>
+                </div>
+            `;
+            prep++;
         } else if (o.orderstatus === 'Out for Delivery') {
-            actionButtons = `<span class="with-rider">Out for Delivery</span>`;
+            actionButtons = `<p class="with-rider">Out with Rider</p>`;
+            out++;
         }
 
         card.innerHTML = `
-            <h3>WX-${1000 + o.orderid}</h3>
-            <p>${o.customers?.fullname || 'Customer'}</p>
+            <div class="card-top">
+                <h3>WX-${1000 + o.orderid}</h3>
+            </div>
+            <p class="cust">${o.customers?.fullname || 'Customer'}</p>
             <ul class="items">${itemsHtml}</ul>
-            <p>Status: <strong>${o.orderstatus}</strong></p>
+            ${o.ordernote ? `<p class="note">Note: ${o.ordernote}</p>` : ''}
             ${actionButtons}
         `;
 
-        if (o.orderstatus === 'Pending Delivery') {
-            colPending.appendChild(card); pending++;
-        } else if (o.orderstatus === 'In Preparation') {
-            colPrep.appendChild(card); prep++;
-        } else if (o.orderstatus === 'Out for Delivery') {
-            colOut.appendChild(card); out++;
-        }
+        if (o.orderstatus === 'Pending Delivery') colPending.appendChild(card);
+        else if (o.orderstatus === 'In Preparation') colPrep.appendChild(card);
+        else if (o.orderstatus === 'Out for Delivery') colOut.appendChild(card);
     });
 
     activeCount.textContent = pending + prep;
     pendingCountEl.textContent = pending;
     prepCountEl.textContent = prep;
     outCountEl.textContent = out;
+    document.getElementById('completedCount').textContent = completed;
+    document.getElementById('cancelledCount').textContent = cancelled;
 }
 
 // --- Update Order Status ---
@@ -119,20 +130,20 @@ async function updateOrderStatus(orderId, newStatus) {
     else loadKitchenOrders();
 }
 
-// --- Cancel Order + Mark Food Not Available ---
+// --- Cancel Order ---
 async function cancelOrder(orderId) {
     const reason = prompt("Ano ang hindi available na pagkain? (e.g., Coleslaw)");
     if (!reason) return;
 
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ orderstatus: 'Cancelled', ordernote: reason })
+        .update({ orderstatus: 'Cancelled', cancelreason: reason })
         .eq('orderid', orderId);
 
     if (error) {
         alert('Error: ' + error.message);
     } else {
-        alert('Order cancelled. Reason: ' + reason);
+        alert('Order cancelled successfully.');
         loadKitchenOrders();
     }
 }
@@ -144,10 +155,7 @@ async function loadMenuItems() {
         .select('*')
         .order('category', { ascending: true });
 
-    if (error) {
-        console.error(error);
-        return;
-    }
+    if (error) { console.error(error); return; }
     products = data || [];
     renderMenu();
 }
@@ -162,14 +170,15 @@ function renderMenu() {
         const div = document.createElement('div');
         div.className = 'menu-row ' + (p.isavailable ? '' : 'is-out');
         div.innerHTML = `
-            <div class="menu-info">
-                <strong>${p.itemname}</strong> <small>₱${Number(p.unitprice).toFixed(2)}</small>
+            <div class="menu-name">
+                <strong>${p.itemname}</strong>
+                <small>₱${Number(p.unitprice).toFixed(2)}</small>
             </div>
+            <span class="pill ${p.isavailable ? 'pill-ok' : 'pill-out'}">${p.isavailable ? 'Available' : 'Sold Out'}</span>
             <label class="switch">
-                <input type="checkbox" ${p.isavailable ? 'checked' : ''} onchange="toggleAvailability('${p.productid}', ${p.isavailable})">
+                <input type="checkbox" ${p.isavailable ? 'checked' : ''} onchange="toggleAvailability(${p.productid}, ${p.isavailable})">
                 <span class="slider"></span>
             </label>
-            <span class="status">${p.isavailable ? 'Available' : 'Sold Out'}</span>
         `;
         container.appendChild(div);
     });
