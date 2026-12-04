@@ -1,0 +1,13 @@
+{
+  "name": "wingman-express-backend",
+  "version": "1.0.0",
+  "description": "Wingman Express Delivery Ordering System Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "path": "^0.12.7"
+  }
+}
