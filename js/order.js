@@ -1,0 +1,172 @@
+// --- Supabase Config ---
+const supabaseUrl = 'https://xldsprvafaecqqjfyqvi.supabase.co';
+const supabaseKey = 'sb_publishable_Bw0aWdSt3vFP2hFjkDkY2g_joYfSPuo';
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+// --- State ---
+let cart = [];
+let currentCategory = 'All';
+let products = [];
+let categories = [];
+let currentUser = JSON.parse(sessionStorage.getItem('wingmanCustomer')); // Get user from login
+
+// --- DOM Elements ---
+const categoryListEl = document.getElementById('categoryList');
+const productGridEl = document.getElementById('productGrid');
+const categoryTitleEl = document.getElementById('categoryTitle');
+const cartItemsEl = document.getElementById('cartItems');
+const cartCountEl = document.getElementById('cartCount');
+const cartSubtotalEl = document.getElementById('cartSubtotal');
+const cartTotalEl = document.getElementById('cartTotal');
+const checkoutBtn = document.getElementById('checkoutBtn');
+const checkoutModal = document.getElementById('checkoutModal');
+const cancelCheckout = document.getElementById('cancelCheckout');
+const confirmCheckout = document.getElementById('confirmCheckout');
+
+// --- Init ---
+document.addEventListener('DOMContentLoaded', async () => {
+    if (!currentUser) { window.location.href = 'index.html'; return; }
+    document.getElementById('userDisplay').textContent = currentUser.fullname;
+    
+    await loadProducts();
+    renderCategories();
+    renderProducts();
+    renderCart();
+});
+
+async function loadProducts() {
+    const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .eq('isavailable', true)
+        .order('category', { ascending: true });
+
+    if (error) { console.error('Error:', error); return; }
+    products = data || [];
+    const catSet = new Set();
+    products.forEach(p => catSet.add(p.category));
+    categories = Array.from(catSet).sort();
+}
+
+function renderCategories() {
+    categoryListEl.innerHTML = '';
+    const allBtn = document.createElement('button');
+    allBtn.className = 'cat-nav-btn active';
+    allBtn.textContent = 'All Categories';
+    allBtn.addEventListener('click', () => {
+        currentCategory = 'All';
+        categoryTitleEl.textContent = 'Menu';
+        document.querySelectorAll('.cat-nav-btn').forEach(b => b.classList.remove('active'));
+        allBtn.classList.add('active');
+        renderProducts();
+    });
+    categoryListEl.appendChild(allBtn);
+
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-nav-btn';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+            currentCategory = cat;
+            categoryTitleEl.textContent = cat;
+            document.querySelectorAll('.cat-nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts();
+        });
+        categoryListEl.appendChild(btn);
+    });
+}
+
+function renderProducts() {
+    productGridEl.innerHTML = '';
+    const filtered = currentCategory === 'All' ? products : products.filter(p => p.category === currentCategory);
+    
+    filtered.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.onclick = () => addToCart(p);
+        const imgPath = `image/orderlist/${p.itemcode.toLowerCase()}`;
+        card.innerHTML = `
+            <div class="card-img-box">
+                <img src="${imgPath}.webp" onerror="this.onerror=null; this.src='${imgPath}.jpg';" alt="${escapeHtml(p.itemname)}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div class="card-details">
+                <h4>${escapeHtml(p.itemname)}</h4>
+                <div class="card-price">₱${Number(p.unitprice).toFixed(2)}</div>
+            </div>`;
+        productGridEl.appendChild(card);
+    });
+}
+
+function addToCart(product) {
+    const existing = cart.find(i => i.productId === product.productid);
+    if (existing) existing.qty += 1;
+    else cart.push({ productId: product.productid, name: product.itemname, price: Number(product.unitprice), qty: 1 });
+    renderCart();
+}
+
+function renderCart() {
+    cartItemsEl.innerHTML = '';
+    cartCountEl.textContent = cart.reduce((sum, i) => sum + i.qty, 0);
+    let subtotal = 0;
+    cart.forEach(item => {
+        subtotal += (item.price * item.qty);
+        cartItemsEl.innerHTML += `<div class="tray-item-row">
+            <div class="tray-item-info"><strong>${item.name}</strong><small>${item.qty} × ₱${item.price.toFixed(2)}</small></div>
+            <button class="btn-remove" onclick="removeFromCart(${item.productId})">×</button>
+        </div>`;
+    });
+    cartSubtotalEl.textContent = '₱' + subtotal.toFixed(2);
+    cartTotalEl.textContent = '₱' + subtotal.toFixed(2);
+    checkoutBtn.disabled = cart.length === 0;
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(i => i.productId !== productId);
+    renderCart();
+}
+
+// --- Checkout Modal Logic ---
+checkoutBtn.addEventListener('click', () => {
+    document.getElementById('confName').textContent = currentUser.fullname;
+    document.getElementById('confPhone').textContent = currentUser.phonenumber;
+    document.getElementById('confAddress').textContent = currentUser.deliveryaddress;
+    document.getElementById('confLandmark').textContent = currentUser.landmark || 'None';
+    
+    document.getElementById('newAddress').value = currentUser.deliveryaddress;
+    document.getElementById('newLandmark').value = currentUser.landmark || '';
+    
+    checkoutModal.style.display = 'flex';
+});
+
+function toggleEditInfo() {
+    const form = document.getElementById('editInfoForm');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+confirmCheckout.addEventListener('click', async () => {
+    const finalAddress = document.getElementById('newAddress').value.trim();
+    const finalLandmark = document.getElementById('newLandmark').value.trim();
+    const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+    const { data: orderData, error: orderError } = await supabaseClient.from('deliveryorders').insert({
+        customerid: currentUser.customerid,
+        totalamount: total,
+        orderstatus: 'Pending Delivery',
+        deliveryaddress: finalAddress,
+        landmark: finalLandmark || null
+    }).select().single();
+
+    if (orderError) { alert('Error: ' + orderError.message); return; }
+
+    const orderItems = cart.map(item => ({ orderid: orderData.orderid, productid: item.productId, quantity: item.qty, subtotal: item.price * item.qty }));
+    await supabaseClient.from('orderdetails').insert(orderItems);
+
+    alert('Order placed successfully!');
+    cart = [];
+    renderCart();
+    checkoutModal.style.display = 'none';
+});
+
+cancelCheckout.addEventListener('click', () => checkoutModal.style.display = 'none');
+function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }

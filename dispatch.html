@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wingman Express - Rider Dashboard</title>
+    <link rel="stylesheet" href="css/dispatch.css">
+</head>
+<body>
+
+    <!-- Header with 3 Dots / Menu Toggle -->
+    <header class="dispatch-header">
+        <button class="menu-toggle-btn" id="menuToggleBtn" title="Menu">⋮⋮⋮</button>
+        <div class="header-title">Wingman Rider Dashboard</div>
+        <div></div>
+    </header>
+
+    <!-- Sidebar (Hidden by default, slides in when 3 dots clicked) -->
+    <aside class="dispatch-sidebar" id="dispatchSidebar">
+        <div class="sidebar-rider-info">
+            Logged in as: <strong id="riderName">Rider</strong>
+        </div>
+        
+        <nav>
+            <div class="nav-link active" onclick="switchView('active')">📍 Active Delivery</div>
+            <div class="nav-link" onclick="switchView('available')">📦 Available Orders</div>
+            <div class="nav-link" onclick="switchView('history')">📜 Delivery History</div>
+        </nav>
+
+        <!-- Logout Link sa pinakababa ng sidebar -->
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid #333;">
+            <a href="index.html" class="nav-link" style="color: #ff6b6b;">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main Content View -->
+    <main class="dispatch-main" id="mainContent">
+        
+        <!-- 1. ACTIVE DELIVERY VIEW (Default) -->
+        <div id="activeSection" class="dispatch-view">
+            <h1 class="section-title">📍 Current Active Delivery</h1>
+            <div id="activeContainer">
+                <p style="color: #888;">No active delivery. Click the menu (⋮⋮⋮) to check 'Available Orders'!</p>
+            </div>
+        </div>
+
+        <!-- 2. AVAILABLE ORDERS VIEW -->
+        <div id="availableSection" class="dispatch-view" style="display: none;">
+            <h1 class="section-title">📦 Orders Ready for Pickup</h1>
+            <div id="availableContainer"></div>
+        </div>
+
+        <!-- 3. HISTORY VIEW -->
+        <div id="historySection" class="dispatch-view" style="display: none;">
+            <h1 class="section-title">📜 Delivered Orders History</h1>
+            <div id="historyContainer"></div>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/dispatch.js"></script>
+</body>
+</html>

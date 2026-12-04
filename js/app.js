@@ -1,0 +1,95 @@
+const supabaseUrl = 'https://xldsprvafaecqqjfyqvi.supabase.co';
+const supabaseKey = 'sb_publishable_Bw0aWdSt3vFP2hFjkDkY2g_joYfSPuo';
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+function switchTab(role, clickedBtn) {
+    const custLoginForm = document.getElementById('customerLoginForm');
+    const custRegForm = document.getElementById('customerRegisterForm');
+    const staffForm = document.getElementById('staffForm');
+    const buttons = document.querySelectorAll('.tab-btn');
+
+    buttons.forEach(btn => btn.classList.remove('active'));
+    if (clickedBtn) clickedBtn.classList.add('active');
+
+    if (role === 'customer') {
+        custLoginForm.classList.add('active');
+        custRegForm.classList.remove('active');
+        staffForm.classList.remove('active');
+    } else {
+        staffForm.classList.add('active');
+        custLoginForm.classList.remove('active');
+        custRegForm.classList.remove('active');
+    }
+}
+
+function toggleCustomerAuth(mode) {
+    const custLoginForm = document.getElementById('customerLoginForm');
+    const custRegForm = document.getElementById('customerRegisterForm');
+
+    if (mode === 'register') {
+        custLoginForm.classList.remove('active');
+        custRegForm.classList.add('active');
+    } else {
+        custRegForm.classList.remove('active');
+        custLoginForm.classList.add('active');
+    }
+}
+
+function handleCustomerLogin(e) {
+    e.preventDefault();
+    const phone = document.getElementById('custLoginPhone').value;
+
+    const phoneCheck = isValidPhoneNumber(phone);
+    if (!phoneCheck.valid) {
+        alert("⚠️ " + phoneCheck.message);
+        return;
+    }
+
+    alert("Customer Login successful! (Redirecting to Menu...)");
+}
+
+function handleCustomerRegister(e) {
+    e.preventDefault();
+    const phone = document.getElementById('custRegPhone').value;
+    const pass = document.getElementById('custRegPass').value;
+
+    const phoneCheck = isValidPhoneNumber(phone);
+    if (!phoneCheck.valid) {
+        alert("⚠️ " + phoneCheck.message);
+        return;
+    }
+
+    const passCheck = isValidPassword(pass);
+    if (!passCheck.valid) {
+        alert("⚠️ " + passCheck.message);
+        return;
+    }
+
+    alert("Account registered successfully! Please login.");
+    toggleCustomerAuth('login');
+}
+
+async function handleStaffLogin(event) {
+    event.preventDefault();
+    const username = document.getElementById('staffUser').value.trim();
+    const password = document.getElementById('staffPass').value;
+
+    const { data, error } = await supabaseClient
+        .from('staffusers')
+        .select('*')
+        .eq('username', username)
+        .eq('passwordhash', password)
+        .single();
+
+    if (error || !data) {
+        alert('Login failed! ' + (error?.message || 'Check username/password'));
+        return;
+    }
+
+    sessionStorage.setItem('wingmanStaff', JSON.stringify(data));
+
+    const role = data.rolename;
+    if (role === 'Kitchen') window.location.href = 'kitchen.html';
+    else if (role === 'Rider') window.location.href = 'dispatch.html';
+    else window.location.href = 'kitchen.html';
+}

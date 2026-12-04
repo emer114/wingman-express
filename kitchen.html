@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wingman Express - Order Food</title>
+    <link rel="stylesheet" href="css/order.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="brand-container">
+            <img src="image/wingman-express-symbol-dark.png" alt="Wingman Express" class="app-logo" onerror="this.style.display='none'">
+            <div class="app-title">Wingman Express<small>Delivery Ordering System</small></div>
+        </div>
+        <div class="user-panel">
+            <span id="userDisplay">Customer Portal</span>
+            <a href="index.html" class="logout-link">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Kiosk Layout -->
+    <div class="main-layout">
+
+        <!-- Column 1: Category Sidebar -->
+        <aside class="category-sidebar">
+            <h3>Categories</h3>
+            <div id="categoryList"></div>
+        </aside>
+
+        <!-- Column 2: Product Catalog Grid -->
+        <section class="catalog-section">
+            <div class="catalog-header">
+                <h2 id="categoryTitle">Menu</h2>
+                <p>Select a category on the left to browse items</p>
+            </div>
+            <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <!-- Column 3: Tray / Cart Sidebar -->
+        <aside class="tray-sidebar">
+            <div class="tray-header">
+                <h3>Your Order</h3>
+                <span class="badge" id="cartCount">0</span>
+            </div>
+
+            <div class="tray-items-box" id="cartItems">
+                <div class="empty-tray">
+                    Your tray is empty.<br>
+                    Browse the menu and click items to add them.
+                </div>
+            </div>
+
+            <div class="tray-footer">
+                <div class="calc-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">₱0.00</span>
+                </div>
+                <hr class="divider">
+                <div class="calc-row total-row">
+                    <span>Total</span>
+                    <span id="cartTotal">₱0.00</span>
+                </div>
+                <button class="checkout-action-btn" id="checkoutBtn" disabled>Checkout</button>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal" style="display: none;">
+        <div class="modal-card">
+            <h3>Place Your Order</h3>
+            <p class="modal-sub">Enter your delivery information below.</p>
+
+            <div class="form-group-modal">
+                <label>Full Name</label>
+                <input type="text" id="checkoutName" placeholder="Juan Dela Cruz" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label>Phone Number</label>
+                <input type="text" id="checkoutPhone" placeholder="09XXXXXXXXX" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label>Delivery Address</label>
+                <input type="text" id="checkoutAddress" placeholder="House/Street, Barangay, Lopez, Quezon" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label>Landmark <span class="optional-tag">(optional)</span></label>
+                <input type="text" id="checkoutLandmark" placeholder="e.g. Malapit sa water tank">
+            </div>
+
+            <div class="modal-btn-group">
+                <button class="btn-cancel" id="cancelCheckout">Cancel</button>
+                <button class="btn-confirm" id="confirmCheckout">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase CDN Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+
+</body>
+</html>

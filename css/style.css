@@ -1,0 +1,180 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f7f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* 1. Background Image na may Blur Effect */
+body::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background-image: url('../image/restaurant-interior.jpg');
+    background-size: cover;
+    background-position: center;
+    filter: blur(3px); 
+}
+
+/* 2. Dark Overlay para lumutang ang puting Login Card at Gold Logo */
+body::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45); /* Madilim na tint para lumitaw ang form */
+    z-index: -1;
+}
+
+.login-container {
+    background: rgb(255, 255, 255);
+    padding: 20px 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+    z-index: 1;
+}
+
+.brand-header {
+    text-align: center;
+    margin-bottom: 10px;
+    padding: 10px 10px;
+    border-radius: 8px;
+}
+
+.brand-header p {
+    color: #666666;
+    font-size: 13px;
+}
+
+.app-logo {
+    max-width: 100%;
+    width: 220px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.role-selector {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #eee;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: none;
+    font-weight: 600;
+    color: #777;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tab-btn.active {
+    color: #222;
+    border-bottom: 2px solid #e5a93b;
+    margin-bottom: -2px;
+}
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 4px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.form-group input:focus {
+    border-color: #e5a93b;
+    outline: none;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 11px;
+    background-color: #e5a93b;
+    color: #121212;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 5px;
+}
+
+.btn-primary:hover {
+    background-color: #d49a32;
+}
+
+.btn-secondary {
+    width: 100%;
+    padding: 11px;
+    background-color: #337ab7;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 5px;
+}
+
+.btn-secondary:hover {
+    background-color: #286090;
+}
+
+.form-toggle-text {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 15px;
+    color: #555;
+}
+
+.form-toggle-text a {
+    color: #d9534f;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.form-toggle-text a:hover {
+    text-decoration: underline;
+}

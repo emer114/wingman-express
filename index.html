@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wingman Express - Login Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <!-- Logo Header -->
+        <div class="brand-header">
+            <img src="image/wingman-express-gold-black-preview.png" alt="Wingman Express Logo" class="app-logo">
+        </div>
+
+        <!-- Role Selector / Tabs -->
+        <div class="role-selector">
+            <button class="tab-btn active" onclick="switchTab('customer', this)">Customer Portal</button>
+            <button class="tab-btn" onclick="switchTab('staff', this)">Staff Login</button>
+        </div>
+
+        <!-- 1. CUSTOMER LOGIN FORM -->
+        <form id="customerLoginForm" class="auth-form active" onsubmit="handleCustomerLogin(event)">
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" id="custLoginPhone" placeholder="09XXXXXXXXX" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="custLoginPass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary">Login to Order</button>
+            <p class="form-toggle-text">Don't have an account? <a href="#" onclick="toggleCustomerAuth('register')">Sign Up here</a></p>
+        </form>
+
+        <!-- 2. CUSTOMER REGISTER FORM (Kumpleto na sa Order Address & Landmark Hint!) -->
+        <form id="customerRegisterForm" class="auth-form" onsubmit="handleCustomerRegister(event)">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="custRegName" placeholder="Juan Dela Cruz" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number (11 digits)</label>
+                <input type="text" id="custRegPhone" placeholder="09XXXXXXXXX" required>
+            </div>
+            <div class="form-group">
+                <label>Delivery Address</label>
+                <input type="text" id="custRegAddress" placeholder="House/Street, Barangay, Lopez, Quezon" required>
+            </div>
+            <div class="form-group">
+                <label>Landmark <span style="font-weight: normal; color: #888;">(Hint: e.g., Malapit sa water tank)</span></label>
+                <input type="text" id="custRegLandmark" placeholder="e.g. Kulay asul ang gate / Katabi ng sari-sari store">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="custRegPass" placeholder="At least 6 characters" required>
+            </div>
+            <button type="submit" class="btn-primary">Register Account</button>
+            <p class="form-toggle-text">Already have an account? <a href="#" onclick="toggleCustomerAuth('login')">Login here</a></p>
+        </form>
+
+        <!-- 3. STAFF LOGIN FORM -->
+        <form id="staffForm" class="auth-form" onsubmit="handleStaffLogin(event)">
+            <div class="form-group">
+                <label>Staff Username (admin / kitchen / rider)</label>
+                <input type="text" id="staffUser" placeholder="Enter username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="staffPass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-secondary">Staff Login</button>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/validator.js"></script>
+<script src="js/app.js"></script>
+    
+    
+</body>
+</html>

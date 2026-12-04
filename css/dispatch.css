@@ -1,0 +1,169 @@
+/* Wingman Express - Rider Dashboard Theme (Collapsible Sidebar) */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #333;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header with Three Dots / Hamburger Icon */
+.dispatch-header {
+    background-color: #1a1a1a;
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #e5a93b;
+    z-index: 100;
+}
+
+.menu-toggle-btn {
+    background: transparent;
+    border: none;
+    color: #e5a93b;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+
+.menu-toggle-btn:hover {
+    background: #333;
+}
+
+.header-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #e5a93b;
+}
+
+/* Collapsible Sidebar (Hidden by default) */
+.dispatch-sidebar {
+    position: fixed;
+    top: 55px; /* Below header */
+    left: -260px; /* Hidden off-screen */
+    width: 250px;
+    height: calc(100vh - 55px);
+    background-color: #1a1a1a;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    border-right: 3px solid #e5a93b;
+    transition: left 0.3s ease;
+    z-index: 99;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+}
+
+/* Class added via JS to slide the sidebar in */
+.dispatch-sidebar.open {
+    left: 0;
+}
+
+.sidebar-rider-info {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #333;
+}
+
+.nav-link {
+    padding: 12px 15px;
+    color: #bbb;
+    text-decoration: none;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.nav-link.active {
+    background-color: #e5a93b;
+    color: #1a1a1a;
+}
+
+.nav-link:hover:not(.active) {
+    background-color: #333;
+    color: white;
+}
+
+/* Main Content Area */
+.dispatch-main {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+    background-color: #f8f9fa;
+}
+
+.section-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #111;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 10px;
+}
+
+/* Cards & Buttons */
+.delivery-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #eee;
+    border-left: 5px solid #e5a93b;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.info-row {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.info-label {
+    color: #777;
+    font-weight: bold;
+    width: 100px;
+    display: inline-block;
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-dispatch {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-delivered { background-color: #28a745; color: white; }
+.btn-failed { background-color: #dc3545; color: white; }
+.btn-accept { background-color: #e5a93b; color: white; }
+.dispatch-sidebar {
+    /* ... existing properties ... */
+    display: flex;
+    flex-direction: column;
+}

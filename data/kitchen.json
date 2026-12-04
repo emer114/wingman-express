@@ -1,0 +1,72 @@
+{
+  "_note": "Sample data for the Kitchen role only. minutesAgo is only for the sample so the timers look real. Later this comes from SQL Server (Orders, OrderItems, MenuItems).",
+
+  "menu": [
+    { "id": "W01", "name": "Wings 6pcs",                "category": "Wings",      "price": 189, "available": true },
+    { "id": "W02", "name": "Wings 12pcs",               "category": "Wings",      "price": 349, "available": true },
+    { "id": "W03", "name": "Wings 24pcs",               "category": "Wings",      "price": 659, "available": true },
+    { "id": "W04", "name": "Boneless Bites",            "category": "Wings",      "price": 179, "available": true },
+    { "id": "R01", "name": "Wings Rice Meal",           "category": "Rice Meals", "price": 149, "available": true },
+    { "id": "R02", "name": "Chicken Tenders Rice Meal", "category": "Rice Meals", "price": 139, "available": true },
+    { "id": "S01", "name": "Fries",                     "category": "Sides",      "price": 69,  "available": true },
+    { "id": "S02", "name": "Coleslaw",                  "category": "Sides",      "price": 49,  "available": false },
+    { "id": "S03", "name": "Garlic Rice",               "category": "Sides",      "price": 35,  "available": true },
+    { "id": "D01", "name": "Iced Tea",                  "category": "Drinks",     "price": 45,  "available": true },
+    { "id": "D02", "name": "Cola",                      "category": "Drinks",     "price": 45,  "available": true },
+    { "id": "D03", "name": "Bottled Water",             "category": "Drinks",     "price": 25,  "available": true }
+  ],
+
+  "orders": [
+    {
+      "orderId": "WX-1001", "customerName": "Maria Santos", "note": "Extra sauce please",
+      "status": "Pending Delivery", "minutesAgo": 3,
+      "items": [
+        { "menuId": "W01", "name": "Wings 6pcs", "qty": 2, "flavor": "Garlic Parmesan" },
+        { "menuId": "S01", "name": "Fries", "qty": 1, "flavor": "" },
+        { "menuId": "D01", "name": "Iced Tea", "qty": 2, "flavor": "" }
+      ]
+    },
+    {
+      "orderId": "WX-1002", "customerName": "Juan Dela Cruz", "note": "",
+      "status": "Pending Delivery", "minutesAgo": 12,
+      "items": [
+        { "menuId": "W02", "name": "Wings 12pcs", "qty": 1, "flavor": "Buffalo" },
+        { "menuId": "S02", "name": "Coleslaw", "qty": 1, "flavor": "" },
+        { "menuId": "R01", "name": "Wings Rice Meal", "qty": 1, "flavor": "Honey Garlic" }
+      ]
+    },
+    {
+      "orderId": "WX-1003", "customerName": "Ana Reyes", "note": "",
+      "status": "In Preparation", "minutesAgo": 17,
+      "items": [
+        { "menuId": "W04", "name": "Boneless Bites", "qty": 2, "flavor": "Salted Egg" },
+        { "menuId": "S03", "name": "Garlic Rice", "qty": 2, "flavor": "" },
+        { "menuId": "D02", "name": "Cola", "qty": 2, "flavor": "" }
+      ]
+    },
+    {
+      "orderId": "WX-1004", "customerName": "Pedro Villanueva", "note": "No spicy, for kids",
+      "status": "In Preparation", "minutesAgo": 24,
+      "items": [
+        { "menuId": "W03", "name": "Wings 24pcs", "qty": 1, "flavor": "Original" },
+        { "menuId": "S01", "name": "Fries", "qty": 2, "flavor": "" }
+      ]
+    },
+    {
+      "orderId": "WX-1005", "customerName": "Liza Mendoza", "note": "",
+      "status": "Out for Delivery", "minutesAgo": 31,
+      "items": [
+        { "menuId": "R01", "name": "Wings Rice Meal", "qty": 2, "flavor": "Original" },
+        { "menuId": "D03", "name": "Bottled Water", "qty": 2, "flavor": "" }
+      ]
+    },
+    {
+      "orderId": "WX-1006", "customerName": "Mark Bautista", "note": "",
+      "status": "Cancelled", "minutesAgo": 45, "cancelReason": "Coleslaw not available",
+      "items": [
+        { "menuId": "W01", "name": "Wings 6pcs", "qty": 1, "flavor": "Buffalo" },
+        { "menuId": "S02", "name": "Coleslaw", "qty": 1, "flavor": "" }
+      ]
+    }
+  ]
+}
