@@ -3,107 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wingman Express - Order Food</title>
-    <link rel="stylesheet" href="css/order.css">
+    <title>Wingman Express - Kitchen Display</title>
+    <link rel="stylesheet" href="css/kitchen.css">
 </head>
 <body>
 
     <!-- Header -->
     <header class="app-header">
         <div class="brand-container">
-            <img src="image/wingman-express-symbol-dark.png" alt="Wingman Express" class="app-logo" onerror="this.style.display='none'">
-            <div class="app-title">Wingman Express<small>Delivery Ordering System</small></div>
+            <img src="image/wingman-express-symbol-dark.png" alt="" class="app-logo" onerror="this.style.display='none'">
+            <h1 class="app-title">Kitchen Display<small>Wingman Express Delivery Ordering System</small></h1>
         </div>
-        <div class="user-panel">
-            <span id="userDisplay">Customer Portal</span>
-            <a href="index.html" class="logout-link">Logout</a>
-        </div>
+
+        <nav class="tabs" aria-label="Kitchen sections">
+            <button class="tab active" data-view="orders">Orders <span class="badge" id="activeCount">0</span></button>
+            <button class="tab" data-view="menu">Menu Availability <span class="badge" id="soldOutCount">0</span></button>
+        </nav>
+
+        <div id="clock" aria-label="Current time"></div>
     </header>
 
-    <!-- Main 3-Column Kiosk Layout -->
-    <div class="main-layout">
+    <div id="errorBanner" class="error-banner" role="alert" hidden></div>
 
-        <!-- Column 1: Category Sidebar -->
-        <aside class="category-sidebar">
-            <h3>Categories</h3>
-            <div id="categoryList"></div>
-        </aside>
-
-        <!-- Column 2: Product Catalog Grid -->
-        <section class="catalog-section">
-            <div class="catalog-header">
-                <h2 id="categoryTitle">Menu</h2>
-                <p>Select a category on the left to browse items</p>
+    <main>
+        <!-- ORDERS -->
+        <section id="ordersView" class="view active" aria-label="Orders">
+            <div class="summary">
+                <div class="counts">
+                    <span>Completed: <strong id="completedCount">0</strong></span>
+                    <span>Cancelled: <strong id="cancelledCount">0</strong></span>
+                </div>
             </div>
-            <div class="product-grid" id="productGrid"></div>
+
+            <div class="board">
+                <section class="column">
+                    <header class="col-head"><h2>Pending Delivery</h2><span class="badge" id="cntPending">0</span></header>
+                    <div class="col-body" id="colPending"></div>
+                </section>
+
+                <section class="column">
+                    <header class="col-head"><h2>In Preparation</h2><span class="badge" id="cntPrep">0</span></header>
+                    <div class="col-body" id="colPrep"></div>
+                </section>
+
+                <section class="column">
+                    <header class="col-head"><h2>Out for Delivery</h2><span class="badge" id="cntOut">0</span></header>
+                    <div class="col-body" id="colOut"></div>
+                </section>
+            </div>
         </section>
 
-        <!-- Column 3: Tray / Cart Sidebar -->
-        <aside class="tray-sidebar">
-            <div class="tray-header">
-                <h3>Your Order</h3>
-                <span class="badge" id="cartCount">0</span>
+        <!-- MENU AVAILABILITY -->
+        <section id="menuView" class="view" aria-label="Menu availability">
+            <div class="menu-wrap">
+                <p class="menu-help">Switch an item OFF when the kitchen has run out.</p>
+                <div class="chips" id="catChips"></div>
+                <div id="menuList"></div>
             </div>
+        </section>
+    </main>
 
-            <div class="tray-items-box" id="cartItems">
-                <div class="empty-tray">
-                    Your tray is empty.<br>
-                    Browse the menu and click items to add them.
-                </div>
-            </div>
-
-            <div class="tray-footer">
-                <div class="calc-row">
-                    <span>Subtotal</span>
-                    <span id="cartSubtotal">₱0.00</span>
-                </div>
-                <hr class="divider">
-                <div class="calc-row total-row">
-                    <span>Total</span>
-                    <span id="cartTotal">₱0.00</span>
-                </div>
-                <button class="checkout-action-btn" id="checkoutBtn" disabled>Checkout</button>
-            </div>
-        </aside>
-
-    </div>
-
-    <!-- Checkout Modal -->
-    <div class="modal-overlay" id="checkoutModal" style="display: none;">
-        <div class="modal-card">
-            <h3>Place Your Order</h3>
-            <p class="modal-sub">Enter your delivery information below.</p>
-
-            <div class="form-group-modal">
-                <label>Full Name</label>
-                <input type="text" id="checkoutName" placeholder="Juan Dela Cruz" required>
-            </div>
-
-            <div class="form-group-modal">
-                <label>Phone Number</label>
-                <input type="text" id="checkoutPhone" placeholder="09XXXXXXXXX" required>
-            </div>
-
-            <div class="form-group-modal">
-                <label>Delivery Address</label>
-                <input type="text" id="checkoutAddress" placeholder="House/Street, Barangay, Lopez, Quezon" required>
-            </div>
-
-            <div class="form-group-modal">
-                <label>Landmark <span class="optional-tag">(optional)</span></label>
-                <input type="text" id="checkoutLandmark" placeholder="e.g. Malapit sa water tank">
-            </div>
-
-            <div class="modal-btn-group">
-                <button class="btn-cancel" id="cancelCheckout">Cancel</button>
-                <button class="btn-confirm" id="confirmCheckout">Place Order</button>
-            </div>
+    <!-- Modal para sa Cancel -->
+    <dialog id="cancelDialog" class="modal">
+        <h2 id="cancelTitle">Which food is not available?</h2>
+        <div id="cancelChoices" class="choices"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancelBack">Go back</button>
+            <button class="btn btn-danger" id="cancelConfirm" disabled>Cancel order</button>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Supabase CDN Library -->
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-
+    <script src="js/kitchen.js"></script>
 </body>
 </html>
