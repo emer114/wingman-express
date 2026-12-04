@@ -35,9 +35,10 @@ function toggleCustomerAuth(mode) {
     }
 }
 
-function handleCustomerLogin(e) {
+async function handleCustomerLogin(e) {
     e.preventDefault();
-    const phone = document.getElementById('custLoginPhone').value;
+    const phone = document.getElementById('custLoginPhone').value.trim();
+    const pass = document.getElementById('custLoginPass').value;
 
     const phoneCheck = isValidPhoneNumber(phone);
     if (!phoneCheck.valid) {
@@ -45,23 +46,46 @@ function handleCustomerLogin(e) {
         return;
     }
 
-    alert("Customer Login successful! (Redirecting to Menu...)");
+    const { data, error } = await supabaseClient
+        .from('customers')
+        .select('*')
+        .eq('phonenumber', phone)
+        .eq('passwordhash', pass)
+        .single();
+
+    if (error || !data) {
+        alert('Login failed! ' + (error?.message || 'Check phone number/password'));
+        return;
+    }
+
+    sessionStorage.setItem('wingmanCustomer', JSON.stringify(data));
+    window.location.href = 'order.html';
 }
 
-function handleCustomerRegister(e) {
+async function handleCustomerRegister(e) {
     e.preventDefault();
-    const phone = document.getElementById('custRegPhone').value;
+    const name = document.getElementById('custRegName').value.trim();
+    const phone = document.getElementById('custRegPhone').value.trim();
+    const address = document.getElementById('custRegAddress').value.trim();
+    const landmark = document.getElementById('custRegLandmark').value.trim();
     const pass = document.getElementById('custRegPass').value;
 
     const phoneCheck = isValidPhoneNumber(phone);
-    if (!phoneCheck.valid) {
-        alert("⚠️ " + phoneCheck.message);
-        return;
-    }
+    if (!phoneCheck.valid) { alert("⚠️ " + phoneCheck.message); return; }
 
     const passCheck = isValidPassword(pass);
-    if (!passCheck.valid) {
-        alert("⚠️ " + passCheck.message);
+    if (!passCheck.valid) { alert("⚠️ " + passCheck.message); return; }
+
+    const { error } = await supabaseClient.from('customers').insert({
+        fullname: name,
+        phonenumber: phone,
+        passwordhash: pass,
+        deliveryaddress: address,
+        landmark: landmark || null
+    });
+
+    if (error) {
+        alert('Registration failed! ' + error.message);
         return;
     }
 
