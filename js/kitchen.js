@@ -5,6 +5,7 @@ const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
 let orders = [];
 let products = [];
+let cancelTargetOrder = null;
 
 // --- DOM Elements ---
 const tabBtns = document.querySelectorAll('.tab');
@@ -40,9 +41,10 @@ tabBtns.forEach(btn => {
 
 // --- Load Orders from Supabase ---
 async function loadKitchenOrders() {
+    // I-load din ang products para makuha ang product id ng mga items sa order
     const { data, error } = await supabaseClient
         .from('deliveryorders')
-        .select('*, customers(fullname), orderdetails(quantity, products(itemname))')
+        .select('*, customers(fullname), orderdetails(quantity, productid, products(itemname))')
         .order('orderdate', { ascending: false });
 
     if (error) {
@@ -81,7 +83,7 @@ function renderOrders() {
                 <div class="actions">
                     <button class="btn btn-primary" onclick="updateOrderStatus(${o.orderid}, 'In Preparation')">Start Preparing</button>
                 </div>
-                <button class="btn btn-out" onclick="cancelOrder(${o.orderid})">Food not available</button>
+                <button class="btn btn-out" onclick="openCancelModal(${o.orderid})">Food not available</button>
             `;
             pending++;
         } else if (o.orderstatus === 'In Preparation') {
@@ -130,22 +132,88 @@ async function updateOrderStatus(orderId, newStatus) {
     else loadKitchenOrders();
 }
 
-// --- Cancel Order ---
-async function cancelOrder(orderId) {
-    const reason = prompt("Ano ang hindi available na pagkain? (e.g., Coleslaw)");
-    if (!reason) return;
+// --- Cancel Modal Logic (Food Not Available) ---
+function openCancelModal(orderId) {
+    cancelTargetOrder = orders.find(o => o.orderid === orderId);
+    if (!cancelTargetOrder) return;
 
+    document.getElementById('cancelSub').textContent = `WX-${1000 + cancelTargetOrder.orderid} · ${cancelTargetOrder.customers?.fullname || 'Customer'}`;
+    const choicesBox = document.getElementById('cancelChoices');
+    choicesBox.innerHTML = '';
+
+    // Ilagay ang checkboxes para sa bawat item sa order
+    cancelTargetOrder.orderdetails.forEach((d, idx) => {
+        const itemId = `cx-${idx}`;
+        const itemName = d.products?.itemname || 'Item';
+        
+        const label = document.createElement('label');
+        label.className = 'check-row';
+        label.setAttribute('for', itemId);
+        label.innerHTML = `
+            <input type="checkbox" id="${itemId}" value="${d.productid}" onchange="updateCancelConfirmState()">
+            <span>${d.quantity}× ${itemName}</span>
+        `;
+        choicesBox.appendChild(label);
+    });
+
+    document.getElementById('cancelConfirm').disabled = true;
+    document.getElementById('cancelDialog').showModal();
+}
+
+function updateCancelConfirmState() {
+    const checkedBoxes = document.querySelectorAll('#cancelChoices input:checked');
+    document.getElementById('cancelConfirm').disabled = checkedBoxes.length === 0;
+}
+
+// Button "Go back" sa modal
+document.getElementById('cancelBack').addEventListener('click', () => {
+    document.getElementById('cancelDialog').close();
+    cancelTargetOrder = null;
+});
+
+// Button "Cancel order" sa modal
+document.getElementById('cancelConfirm').addEventListener('click', async () => {
+    if (!cancelTargetOrder) return;
+
+    const checkedBoxes = document.querySelectorAll('#cancelChoices input:checked');
+    const selectedProductIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
+
+    // 1. I-set ang mga napiling produkto bilang Sold Out (isavailable = false) sa products table
+    for (let pId of selectedProductIds) {
+        await supabaseClient
+            .from('products')
+            .update({ isavailable: false })
+            .eq('productid', pId);
+    }
+
+    // 2. I-cancel ang order sa deliveryorders table
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ orderstatus: 'Cancelled', cancelreason: reason })
-        .eq('orderid', orderId);
+        .update({ 
+            orderstatus: 'Cancelled', 
+            cancelreason: 'Food not available' 
+        })
+        .eq('orderid', cancelTargetOrder.orderid);
+
+    document.getElementById('cancelDialog').close();
 
     if (error) {
-        alert('Error: ' + error.message);
+        alert('Error cancelling order: ' + error.message);
     } else {
-        alert('Order cancelled successfully.');
+        showToast(`Order WX-${1000 + cancelTargetOrder.orderid} cancelled and items marked as Sold Out.`);
         loadKitchenOrders();
     }
+
+    cancelTargetOrder = null;
+});
+
+// Toast notification helper
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    setTimeout(() => { t.hidden = true; }, 4000);
 }
 
 // --- Load Menu Items for Availability Toggle ---
