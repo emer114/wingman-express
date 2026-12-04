@@ -9,7 +9,6 @@
 <body>
 
     <!-- Header -->
-        <!-- Header -->
     <header class="app-header">
         <div class="brand-container">
             <img src="image/wingman-express-symbol-dark.png" alt="" class="app-logo" onerror="this.style.display='none'">
@@ -30,7 +29,7 @@
     <div id="errorBanner" class="error-banner" role="alert" hidden></div>
 
     <main>
-        <!-- ORDERS -->
+        <!-- ORDERS View -->
         <section id="ordersView" class="view active" aria-label="Orders">
             <div class="summary">
                 <div class="counts">
@@ -44,12 +43,10 @@
                     <header class="col-head"><h2>Pending Delivery</h2><span class="badge" id="cntPending">0</span></header>
                     <div class="col-body" id="colPending"></div>
                 </section>
-
                 <section class="column">
                     <header class="col-head"><h2>In Preparation</h2><span class="badge" id="cntPrep">0</span></header>
                     <div class="col-body" id="colPrep"></div>
                 </section>
-
                 <section class="column">
                     <header class="col-head"><h2>Out for Delivery</h2><span class="badge" id="cntOut">0</span></header>
                     <div class="col-body" id="colOut"></div>
@@ -57,11 +54,10 @@
             </div>
         </section>
 
-        <!-- MENU AVAILABILITY -->
+        <!-- MENU AVAILABILITY View -->
         <section id="menuView" class="view" aria-label="Menu availability">
             <div class="menu-wrap">
                 <p class="menu-help">Switch an item OFF when the kitchen has run out.</p>
-                <div class="chips" id="catChips"></div>
                 <div id="menuList"></div>
             </div>
         </section>

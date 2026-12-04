@@ -4,161 +4,191 @@ const supabaseKey = 'sb_publishable_Bw0aWdSt3vFP2hFjkDkY2g_joYfSPuo';
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
 let orders = [];
-let menuItems = [];
+let products = [];
 
-document.addEventListener('DOMContentLoaded', async () => {
-    // Check kung nakapag-login ang kitchen staff
-    const staff = JSON.parse(sessionStorage.getItem('wingmanStaff'));
-    if (!staff || staff.rolename !== 'Kitchen') {
-        // Para sa madaling testing, pwedeng i-comment out muna ito kung ayaw mong mahirapan mag-login
-        // window.location.href = 'index.html'; 
-    }
+// --- DOM Elements ---
+const tabBtns = document.querySelectorAll('.tab');
+const ordersView = document.getElementById('ordersView');
+const menuView = document.getElementById('menuView');
+const activeCount = document.getElementById('activeCount');
+const pendingCountEl = document.getElementById('cntPending');
+const prepCountEl = document.getElementById('cntPrep');
+const outCountEl = document.getElementById('cntOut');
+const colPending = document.getElementById('colPending');
+const colPrep = document.getElementById('colPrep');
+const colOut = document.getElementById('colOut');
 
-    await loadKitchenOrders();
-    setInterval(loadKitchenOrders, 5000); // Auto-refresh every 5 seconds para makita ang bagong order!
+// --- Tab Switching ---
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const view = btn.getAttribute('data-view');
+        ordersView.classList.remove('active');
+        menuView.classList.remove('active');
+
+        if (view === 'orders') {
+            ordersView.classList.add('active');
+            loadKitchenOrders();
+        } else {
+            menuView.classList.add('active');
+            loadMenuItems();
+        }
+    });
 });
 
+// --- Load Orders from Supabase ---
 async function loadKitchenOrders() {
-    // 1. Load Orders mula sa Supabase
-    const { data: orderData, error: orderError } = await supabaseClient
+    const { data, error } = await supabaseClient
         .from('deliveryorders')
-        .select('*')
+        .select('*, customers(fullname), orderdetails(quantity, products(itemname))')
         .order('orderdate', { ascending: false });
 
-    if (orderError) {
-        console.error('Error loading orders:', orderError);
+    if (error) {
+        console.error('Load orders error:', error);
         return;
     }
 
-    // Para sa bawat order, kunin ang order details (items) at customer info
-    orders = [];
-    for (let ord of (orderData || [])) {
-        const { data: details } = await supabaseClient
-            .from('orderdetails')
-            .select('*, products(itemname)')
-            .eq('orderid', ord.orderid);
-
-        const { data: cust } = await supabaseClient
-            .from('customers')
-            .select('fullname')
-            .eq('customerid', ord.customerid)
-            .single();
-
-        orders.push({
-            orderId: 'WX-' + (1000 + ord.orderid), // Format para maging mukhang WX-1001
-            dbId: ord.orderid,
-            customerName: cust ? cust.fullname : 'Customer',
-            status: ord.orderstatus,
-            note: ord.ordernote || '',
-            placedAt: new Date(ord.orderdate).getTime(),
-            items: (details || []).map(d => ({
-                qty: d.quantity,
-                name: d.products ? d.products.itemname : 'Product'
-            }))
-        });
-    }
-
+    orders = (data || []).filter(o => o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
     renderOrders();
 }
 
 function renderOrders() {
-    const colPending = document.getElementById('colPending');
-    const colPrep = document.getElementById('colPrep');
-    const colOut = document.getElementById('colOut');
-
-    if (!colPending || !colPrep || !colOut) return;
-
     colPending.innerHTML = '';
     colPrep.innerHTML = '';
     colOut.innerHTML = '';
 
-    let pendingCount = 0;
-    let prepCount = 0;
-    let outCount = 0;
-    let completedCount = 0;
-    let cancelledCount = 0;
+    let pending = 0, prep = 0, out = 0;
 
     orders.forEach(o => {
-        if (o.status === 'Completed') { completedCount++; return; }
-        if (o.status === 'Cancelled') { cancelledCount++; return; }
+        // Build items list properly
+        let itemsHtml = '';
+        if (o.orderdetails && o.orderdetails.length > 0) {
+            o.orderdetails.forEach(d => {
+                itemsHtml += `<li>${d.quantity}× ${d.products ? d.products.itemname : 'Item'}</li>`;
+            });
+        }
 
-        const card = document.createElement('article');
+        const card = document.createElement('div');
         card.className = 'order-card';
-        
-        let itemsHtml = o.items.map(i => `<li><strong>${i.qty}×</strong> ${i.name}</li>`).join('');
-        
-        let actionsHtml = '';
-        if (o.status === 'Pending Delivery') {
-            actionsHtml = `<button class="btn btn-primary" onclick="updateOrderStatus(${o.dbId}, 'In Preparation')">Start Preparing</button>`;
-            pendingCount++;
-        } else if (o.status === 'In Preparation') {
-            actionsHtml = `<button class="btn btn-go" onclick="updateOrderStatus(${o.dbId}, 'Out for Delivery')">Hand to Rider</button>`;
-            prepCount++;
-        } else if (o.status === 'Out for Delivery') {
-            actionsHtml = `<span class="with-rider">Out with Rider</span>`;
-            outCount++;
+
+        let actionButtons = '';
+        if (o.orderstatus === 'Pending Delivery') {
+            actionButtons = `
+                <button class="btn-start" onclick="updateOrderStatus(${o.orderid}, 'In Preparation')">Start Preparing</button>
+                <button class="btn-cancel" onclick="cancelOrder(${o.orderid})">Cancel Order</button>
+            `;
+        } else if (o.orderstatus === 'In Preparation') {
+            actionButtons = `<button class="btn-go" onclick="updateOrderStatus(${o.orderid}, 'Out for Delivery')">Hand to Rider</button>`;
+        } else if (o.orderstatus === 'Out for Delivery') {
+            actionButtons = `<span class="with-rider">Out for Delivery</span>`;
         }
 
         card.innerHTML = `
-            <div class="card-top">
-                <h3>${o.orderId}</h3>
-            </div>
-            <p class="cust">${o.customerName}</p>
+            <h3>WX-${1000 + o.orderid}</h3>
+            <p>${o.customers?.fullname || 'Customer'}</p>
             <ul class="items">${itemsHtml}</ul>
-            ${o.note ? `<p class="note">Note: ${o.note}</p>` : ''}
-            <div class="actions">${actionsHtml}</div>
+            <p>Status: <strong>${o.orderstatus}</strong></p>
+            ${actionButtons}
         `;
 
-        if (o.status === 'Pending Delivery') colPending.appendChild(card);
-        else if (o.status === 'In Preparation') colPrep.appendChild(card);
-        else if (o.status === 'Out for Delivery') colOut.appendChild(card);
+        if (o.orderstatus === 'Pending Delivery') {
+            colPending.appendChild(card); pending++;
+        } else if (o.orderstatus === 'In Preparation') {
+            colPrep.appendChild(card); prep++;
+        } else if (o.orderstatus === 'Out for Delivery') {
+            colOut.appendChild(card); out++;
+        }
     });
 
-    document.getElementById('cntPending').textContent = pendingCount;
-    document.getElementById('cntPrep').textContent = prepCount;
-    document.getElementById('cntOut').textContent = outCount;
-    document.getElementById('completedCount').textContent = completedCount;
-    document.getElementById('cancelledCount').textContent = cancelledCount;
-    document.getElementById('activeCount').textContent = pendingCount + prepCount;
+    activeCount.textContent = pending + prep;
+    pendingCountEl.textContent = pending;
+    prepCountEl.textContent = prep;
+    outCountEl.textContent = out;
 }
 
-async function updateOrderStatus(dbId, newStatus) {
+// --- Update Order Status ---
+async function updateOrderStatus(orderId, newStatus) {
     const { error } = await supabaseClient
         .from('deliveryorders')
         .update({ orderstatus: newStatus })
-        .eq('orderid', dbId);
+        .eq('orderid', orderId);
 
-    if (error) {
-        alert('Failed to update status: ' + error.message);
-        return;
-    }
-
-    loadKitchenOrders(); // Refresh screen
+    if (error) alert('Error: ' + error.message);
+    else loadKitchenOrders();
 }
 
-// 1. Toggle Menu Availability (Function para sa Menu Tab)
-async function toggleProductAvailability(productId, currentStatus) {
+// --- Cancel Order + Mark Food Not Available ---
+async function cancelOrder(orderId) {
+    const reason = prompt("Ano ang hindi available na pagkain? (e.g., Coleslaw)");
+    if (!reason) return;
+
+    const { error } = await supabaseClient
+        .from('deliveryorders')
+        .update({ orderstatus: 'Cancelled', ordernote: reason })
+        .eq('orderid', orderId);
+
+    if (error) {
+        alert('Error: ' + error.message);
+    } else {
+        alert('Order cancelled. Reason: ' + reason);
+        loadKitchenOrders();
+    }
+}
+
+// --- Load Menu Items for Availability Toggle ---
+async function loadMenuItems() {
+    const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('category', { ascending: true });
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+    products = data || [];
+    renderMenu();
+}
+
+function renderMenu() {
+    const container = document.getElementById('menuList');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    products.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'menu-row ' + (p.isavailable ? '' : 'is-out');
+        div.innerHTML = `
+            <div class="menu-info">
+                <strong>${p.itemname}</strong> <small>₱${Number(p.unitprice).toFixed(2)}</small>
+            </div>
+            <label class="switch">
+                <input type="checkbox" ${p.isavailable ? 'checked' : ''} onchange="toggleAvailability('${p.productid}', ${p.isavailable})">
+                <span class="slider"></span>
+            </label>
+            <span class="status">${p.isavailable ? 'Available' : 'Sold Out'}</span>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// --- Toggle Product Availability ---
+async function toggleAvailability(productId, currentAvailable) {
+    const newStatus = !currentAvailable;
     const { error } = await supabaseClient
         .from('products')
-        .update({ isavailable: !currentStatus })
+        .update({ isavailable: newStatus })
         .eq('productid', productId);
 
     if (error) alert('Error: ' + error.message);
-    else loadKitchenData(); // Refresh UI
+    else loadMenuItems();
 }
 
-// 2. Cancel Order + Tag as Sold Out (Function para sa 'Food not available' modal)
-async function cancelOrderAndMarkSoldOut(orderId, productIdsToSoldOut) {
-    // A. Update products as unavailable
-    for (let pId of productIdsToSoldOut) {
-        await supabaseClient.from('products').update({ isavailable: false }).eq('productid', pId);
-    }
-
-    // B. Update Order Status
-    await supabaseClient
-        .from('deliveryorders')
-        .update({ orderstatus: 'Cancelled', cancelreason: 'Food not available' })
-        .eq('orderid', orderId);
-
-    loadKitchenData(); // Refresh orders at menu
-}
+// --- Init ---
+document.addEventListener('DOMContentLoaded', () => {
+    loadKitchenOrders();
+    setInterval(loadKitchenOrders, 5000);
+});
