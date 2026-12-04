@@ -170,3 +170,9 @@ confirmCheckout.addEventListener('click', async () => {
 
 cancelCheckout.addEventListener('click', () => checkoutModal.style.display = 'none');
 function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
+
+
+
+app.get('/order.html', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'order.html'));
+});
