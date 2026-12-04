@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderCategories();
     renderProducts();
     renderCart();
+    loadCustomerOrders(); // <--- Idagdag ito
 });
 
 async function loadProducts() {
@@ -171,5 +172,44 @@ confirmCheckout.addEventListener('click', async () => {
 cancelCheckout.addEventListener('click', () => checkoutModal.style.display = 'none');
 function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
 
+async function cancelCustomerOrder(orderId) {
+    if (!confirm("Are you sure you want to cancel this order?")) return;
 
+    // I-update sa database bilang Cancelled
+    const { error } = await supabaseClient
+        .from('deliveryorders')
+        .update({ 
+            orderstatus: 'Cancelled', 
+            cancelreason: 'Cancelled by Customer' 
+        })
+        .eq('orderid', orderId);
+
+    if (error) {
+        alert('Failed to cancel order: ' + error.message);
+    } else {
+        alert('Order cancelled successfully.');
+        loadCustomerOrders(); // Refresh list
+    }
+}
+
+// Function para ipakita ang orders ng customer
+async function loadCustomerOrders() {
+    const { data, error } = await supabaseClient
+        .from('deliveryorders')
+        .select('*')
+        .eq('customerid', currentUser.customerid)
+        .order('orderdate', { ascending: false });
+
+    if (error) return;
+
+    const container = document.getElementById('myOrdersContainer');
+    container.innerHTML = data.map(o => `
+        <div class="order-item-card">
+            <p><strong>Order #:</strong> ${o.orderid} - <strong>Status:</strong> ${o.orderstatus}</p>
+            ${o.orderstatus === 'Pending Delivery' ? 
+                `<button onclick="cancelCustomerOrder(${o.orderid})" class="btn-cancel">Cancel Order</button>` 
+                : ''}
+        </div>
+    `).join('');
+}
 
