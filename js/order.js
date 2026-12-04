@@ -213,3 +213,66 @@ async function loadCustomerOrders() {
     `).join('');
 }
 
+// --- Notification Dropdown Toggle ---
+function toggleNotifDropdown() {
+    const dropdown = document.getElementById('notifDropdown');
+    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+}
+
+// Close dropdown when clicking outside
+window.addEventListener('click', function(e) {
+    if (!e.target.closest('.notif-wrapper')) {
+        document.getElementById('notifDropdown').style.display = 'none';
+    }
+});
+
+// --- Load Customer Orders into Notification & Status ---
+async function loadCustomerOrders() {
+    const { data, error } = await supabaseClient
+        .from('deliveryorders')
+        .select('*')
+        .eq('customerid', currentUser.customerid)
+        .order('orderdate', { ascending: false });
+
+    if (error) return;
+
+    const notifContent = document.getElementById('notifContent');
+    const notifBadge = document.getElementById('notifBadge');
+    
+    if (!data || data.length === 0) {
+        notifContent.innerHTML = `<p style="font-size: 13px; color: #777; text-align: center;">No active orders</p>`;
+        notifBadge.style.display = 'none';
+        return;
+    }
+
+    // Bilangin kung ilan ang active/pending para sa badge alert
+    const activeOrders = data.filter(o => o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
+    if (activeOrders.length > 0) {
+        notifBadge.textContent = activeOrders.length;
+        notifBadge.style.display = 'inline-block';
+    } else {
+        notifBadge.style.display = 'none';
+    }
+
+    // Render notifications list inside dropdown
+    notifContent.innerHTML = data.map(o => {
+        let statusColor = '#f39c12'; // Pending
+        if (o.orderstatus === 'In Preparation') statusColor = '#3498db';
+        if (o.orderstatus === 'Out for Delivery') statusColor = '#9b59b6';
+        if (o.orderstatus === 'Completed') statusColor = '#2ecc71';
+        if (o.orderstatus === 'Cancelled') statusColor = '#e74c3c';
+
+        return `
+            <div style="border-bottom: 1px solid #f1f1f1; padding: 8px 0; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong>Order #${o.orderid}</strong>
+                    <span style="background: ${statusColor}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${o.orderstatus}</span>
+                </div>
+                <p style="margin: 4px 0; color: #555;">Total: ₱${Number(o.totalamount).toFixed(2)}</p>
+                ${o.orderstatus === 'Pending Delivery' ? 
+                    `<button onclick="cancelCustomerOrder(${o.orderid})" style="background: #e74c3c; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; margin-top: 4px;">Cancel Order</button>` 
+                    : ''}
+            </div>
+        `;
+    }).join('');
+}
