@@ -135,3 +135,30 @@ async function updateOrderStatus(dbId, newStatus) {
 
     loadKitchenOrders(); // Refresh screen
 }
+
+// 1. Toggle Menu Availability (Function para sa Menu Tab)
+async function toggleProductAvailability(productId, currentStatus) {
+    const { error } = await supabaseClient
+        .from('products')
+        .update({ isavailable: !currentStatus })
+        .eq('productid', productId);
+
+    if (error) alert('Error: ' + error.message);
+    else loadKitchenData(); // Refresh UI
+}
+
+// 2. Cancel Order + Tag as Sold Out (Function para sa 'Food not available' modal)
+async function cancelOrderAndMarkSoldOut(orderId, productIdsToSoldOut) {
+    // A. Update products as unavailable
+    for (let pId of productIdsToSoldOut) {
+        await supabaseClient.from('products').update({ isavailable: false }).eq('productid', pId);
+    }
+
+    // B. Update Order Status
+    await supabaseClient
+        .from('deliveryorders')
+        .update({ orderstatus: 'Cancelled', cancelreason: 'Food not available' })
+        .eq('orderid', orderId);
+
+    loadKitchenData(); // Refresh orders at menu
+}
