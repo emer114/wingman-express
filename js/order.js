@@ -86,14 +86,10 @@ function renderProducts() {
         card.className = 'menu-card';
         card.onclick = () => addToCart(p);
         const imgPath = `image/orderlist/${p.itemcode.toLowerCase()}`;
-        card.innerHTML = `
-            <div class="card-img-box">
-                <img src="${imgPath}.webp" onerror="this.onerror=null; this.src='${imgPath}.jpg';" alt="${escapeHtml(p.itemname)}" style="width:100%; height:100%; object-fit:cover;">
-            </div>
-            <div class="card-details">
-                <h4>${escapeHtml(p.itemname)}</h4>
-                <div class="card-price">₱${Number(p.unitprice).toFixed(2)}</div>
-            </div>`;
+            card.innerHTML = `
+                <div class="card-img-box">
+                    <img src="${imgPath}.webp" onerror="this.onerror=null; this.src='${imgPath}.jpg';" ... >
+                </div>`;
         productGridEl.appendChild(card);
     });
 }
@@ -173,6 +169,3 @@ function escapeHtml(str) { const div = document.createElement('div'); div.textCo
 
 
 
-app.get('/order.html', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'order.html'));
-});
