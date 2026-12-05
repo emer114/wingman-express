@@ -4,6 +4,7 @@ const supabaseKey = 'sb_publishable_Bw0aWdSt3vFP2hFjkDkY2g_joYfSPuo';
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
 const currentAdmin = JSON.parse(sessionStorage.getItem('wingmanStaff'));
+let allProducts = []; 
 
 // --- Sidebar Toggle ---
 const menuToggleBtn = document.getElementById('menuToggleBtn');
@@ -33,32 +34,49 @@ function switchAdminView(viewName) {
     document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
 
     const targetSection = document.getElementById(viewName + 'Section');
-    targetSection.style.display = 'block';
-    targetSection.classList.add('active');
+    if (targetSection) {
+        targetSection.style.display = 'block';
+        targetSection.classList.add('active');
+    }
     adminSidebar.classList.remove('open');
 
     if (viewName === 'dashboard') loadDashboardStats();
-    if (viewName === 'menu') loadAdminMenu();
+    if (viewName === 'menu') loadAdminMenu();    
     if (viewName === 'orders') loadAdminOrders();
 }
 
 // --- 1. Dashboard Stats ---
 async function loadDashboardStats() {
-    const { data: orders } = await supabaseClient.from('deliveryorders').select('orderstatus');
-    if (!orders) return;
+    const { data: orders, error } = await supabaseClient.from('deliveryorders').select('orderstatus');
+    if (error) return;
 
-    document.getElementById('statTotalOrders').textContent = orders.length;
-    document.getElementById('statCompleted').textContent = orders.filter(o => o.orderstatus === 'Completed').length;
-    document.getElementById('statCancelled').textContent = orders.filter(o => o.orderstatus === 'Cancelled').length;
+    document.getElementById('statTotalOrders').textContent = orders ? orders.length : 0;
+    document.getElementById('statCompleted').textContent = orders ? orders.filter(o => o.orderstatus === 'Completed').length : 0;
+    document.getElementById('statCancelled').textContent = orders ? orders.filter(o => o.orderstatus === 'Cancelled').length : 0;
 }
 
 // --- 2. Menu CRUD ---
 async function loadAdminMenu() {
-    const { data, error } = await supabaseClient.from('products').select('*').order('category');
-    if (error) { alert('Error loading menu'); return; }
+    
+const { data, error } = await supabaseClient.from('Products').select('*').order('itemname');
+    if (error) {
+        alert('Error loading menu: ' + error.message);
+        return;
+    }
+    allProducts = data || [];
+    renderMenuBody(allProducts);
+}
 
+function renderMenuBody(productsToRender) {
     const tbody = document.getElementById('menuTableBody');
-    tbody.innerHTML = data.map(p => `
+    if (!tbody) return;
+    
+    if (!productsToRender || productsToRender.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888;">No products found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = productsToRender.map(p => `
         <tr>
             <td>${p.itemcode}</td>
             <td>${p.itemname}</td>
@@ -71,6 +89,25 @@ async function loadAdminMenu() {
             </td>
         </tr>
     `).join('');
+}
+
+function filterMenu() {
+    const query = document.getElementById('menuSearch').value.toLowerCase();
+    const filtered = allProducts.filter(p => 
+        p.itemname.toLowerCase().includes(query) || 
+        p.category.toLowerCase().includes(query) ||
+        p.itemcode.toLowerCase().includes(query)
+    );
+    renderMenuBody(filtered);
+}
+
+function sortMenu() {
+    const sortBy = document.getElementById('menuSort').value;
+    const sorted = [...allProducts].sort((a, b) => {
+        if (typeof a[sortBy] === 'string') return a[sortBy].localeCompare(b[sortBy]);
+        return a[sortBy] - b[sortBy];
+    });
+    renderMenuBody(sorted);
 }
 
 function openProductModal(isEdit = false) {
@@ -100,12 +137,10 @@ async function saveProduct(e) {
     const unitprice = parseFloat(document.getElementById('pPrice').value);
 
     if (id) {
-        // UPDATE
         const { error } = await supabaseClient.from('products').update({ itemcode, itemname, category, unitprice }).eq('productid', id);
         if (error) alert('Error updating: ' + error.message);
         else alert('Product updated successfully!');
     } else {
-        // CREATE
         const { error } = await supabaseClient.from('products').insert([{ itemcode, itemname, category, unitprice, isavailable: true }]);
         if (error) alert('Error creating: ' + error.message);
         else alert('Product added successfully!');
@@ -132,6 +167,13 @@ async function loadAdminOrders() {
     if (error) return;
 
     const tbody = document.getElementById('ordersTableBody');
+    if (!tbody) return;
+
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888;">No orders found</td></tr>';
+        return;
+    }
+
     tbody.innerHTML = data.map(o => `
         <tr>
             <td>WX-${1000 + o.orderid}</td>
@@ -142,4 +184,3 @@ async function loadAdminOrders() {
         </tr>
     `).join('');
 }
-
