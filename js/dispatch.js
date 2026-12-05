@@ -27,7 +27,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     document.getElementById('riderName').textContent = currentStaff.username;
-    loadOrders();
+    
+    // Load agad pagbukas
+    loadOrders(); 
+    
+    // 📢 DITO ANG FIX: Auto-refresh every 5 seconds (5000ms)
+    setInterval(loadOrders, 5000);
 });
 
 // --- View Switcher ---
