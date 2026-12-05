@@ -105,35 +105,26 @@ async function sha256(text) {
 async function handleStaffLogin(event) {
     event.preventDefault();
     const username = document.getElementById('staffUser').value.trim();
-    const password = document.getElementById('staffPass').value;
+    const password = document.getElementById('staffPass').value.trim();
 
-    // 1. Kunin ang user gamit ang username LANG (hindi kasama ang password sa query)
+    // Direct check (no hashing)
     const { data, error } = await supabaseClient
         .from('staffusers')
         .select('*')
         .eq('username', username)
+        .eq('passwordhash', password) // Diretsong compare sa plain text
         .maybeSingle();
 
-    // 2. Kung walang nahanap na user
     if (error || !data) {
-        alert('Invalid username or password!');
+        alert('Login failed! Check username/password.');
         return;
     }
 
-    // 3. I-hash ang ininput na password at i-compare sa database
-    const inputHash = await sha256(password);
-    if (data.passwordhash !== inputHash) {
-        alert('Invalid username or password!');
-        return;
-    }
-
-    // 4. Success! I-save ang session
     sessionStorage.setItem('wingmanStaff', JSON.stringify(data));
 
-    // 5. I-redirect base sa role (lowercase para sigurado)
     const role = data.rolename.toLowerCase();
     if (role === 'kitchen') window.location.href = 'kitchen.html';
     else if (role === 'rider') window.location.href = 'dispatch.html';
     else if (role === 'admin') window.location.href = 'admin.html';
-    else alert('Role not recognized.');
+    else alert('Role not recognized: ' + role);
 }
