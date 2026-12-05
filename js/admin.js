@@ -4,7 +4,7 @@ const supabaseKey = 'sb_publishable_Bw0aWdSt3vFP2hFjkDkY2g_joYfSPuo';
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
 const currentAdmin = JSON.parse(sessionStorage.getItem('wingmanStaff'));
-let allProducts = []; // Store all products for search/sort
+let allProducts = []; 
 
 // --- Sidebar Toggle ---
 const menuToggleBtn = document.getElementById('menuToggleBtn');
