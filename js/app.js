@@ -105,15 +105,12 @@ async function handleStaffLogin(event) {
         .eq('passwordhash', password)
         .single();
 
-    if (error || !data) {
-        alert('Login failed! ' + (error?.message || 'Check username/password'));
-        return;
-    }
-
+    // ... existing login logic ...
     sessionStorage.setItem('wingmanStaff', JSON.stringify(data));
 
     const role = data.rolename;
     if (role === 'Kitchen') window.location.href = 'kitchen.html';
     else if (role === 'Rider') window.location.href = 'dispatch.html';
-    else window.location.href = 'kitchen.html';
+    else if (role === 'Admin') window.location.href = 'admin.html'; // Dito ang bagong redirect
+    else alert('Role not recognized.');
 }

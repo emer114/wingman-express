@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wingman Express - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>.admin-view { display: none; } .admin-view.active { display: block; }</style>
+</head>
+<body>
+    <header class="app-header">
+        <h1>Admin Dashboard</h1>
+        <nav class="tabs">
+            <button class="tab active" onclick="showView('ordersView')">All Orders</button>
+            <button class="tab" onclick="showView('menuView')">Manage Menu</button>
+            <button class="tab" onclick="showView('historyView')">History</button>
+            <a href="index.html" class="logout-link">Logout</a>
+        </nav>
+    </header>
+
+    <main style="padding: 20px;">
+        <div id="ordersView" class="admin-view active"><h2>All Orders</h2><div id="adminOrders"></div></div>
+        <div id="menuView" class="admin-view"><h2>Manage Menu</h2><div id="adminMenu"></div></div>
+        <div id="historyView" class="admin-view"><h2>Delivery History</h2><div id="adminHistory"></div></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
