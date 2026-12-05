@@ -130,20 +130,30 @@ function renderAvailable(orders) {
 function renderHistory(orders) {
     const container = document.getElementById('historyContainer');
     if (!orders || orders.length === 0) {
-        container.innerHTML = '<p style="color:#888;">No completed deliveries today.</p>';
+        container.innerHTML = '<p style="color:#888;">No delivery history yet.</p>';
         return;
     }
 
-    container.innerHTML = orders.map(o => `
-        <div class="delivery-card" style="border-left-color: ${o.orderstatus === 'Completed' ? '#28a745' : '#dc3545'};">
-            <div class="card-header">
-                <strong>Order #${o.orderid}</strong>
-                <span style="font-weight:bold; color:${o.orderstatus === 'Completed' ? '#28a745' : '#dc3545'};">${o.orderstatus}</span>
+    container.innerHTML = orders.map(o => {
+        const isCancelled = o.orderstatus === 'Cancelled';
+        const cardColor = isCancelled ? '#dc3545' : '#28a745'; // Red for Cancelled, Green for Completed
+
+        return `
+            <div class="delivery-card" style="border-left: 5px solid ${cardColor};">
+                <div class="card-header">
+                    <strong>Order #${o.orderid}</strong>
+                    <span style="font-weight:bold; color:${cardColor};">${o.orderstatus}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Address:</span> ${escapeHtml(o.deliveryaddress)}
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total:</span> ₱${Number(o.totalamount).toFixed(2)}
+                </div>
+                ${isCancelled ? `<div class="info-row" style="color: #dc3545;"><span class="info-label">Reason:</span> ${o.cancelreason || 'N/A'}</div>` : ''}
             </div>
-            <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(o.deliveryaddress)}</div>
-            <div class="info-row"><span class="info-label">Total:</span> ₱${Number(o.totalamount).toFixed(2)}</div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // --- Actions ---
