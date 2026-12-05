@@ -24,25 +24,40 @@
 <body>
 
     <!-- Header -->
-    <header class="dispatch-header">
-        <button class="menu-toggle-btn" id="menuToggleBtn">⋮⋮⋮</button>
-        <div class="header-title">Wingman Admin Portal</div>
-        <div style="padding-right: 20px;">
-            <a href="index.html" style="color: #ff6b6b; text-decoration: none; font-weight: bold;">Logout</a>
-        </div>
-    </header>
 
-    <!-- Sidebar -->
-    <aside class="dispatch-sidebar" id="adminSidebar">
-        <div class="sidebar-rider-info">
-            Logged in as: <strong id="adminName">Admin</strong>
-        </div>
-        <nav>
-            <div class="nav-link active" onclick="switchAdminView('dashboard')">📊 Dashboard</div>
-            <div class="nav-link" onclick="switchAdminView('menu')">🍽️ Menu CRUD</div>
-            <div class="nav-link" onclick="switchAdminView('orders')">📦 All Orders</div>
-        </nav>
-    </aside>
+<header class="dispatch-header">
+    <button class="menu-toggle-btn" id="menuToggleBtn">⋮⋮⋮</button>
+    <div class="header-title">Wingman Admin Portal</div>
+    <div></div>
+</header>
+
+<!-- SideBar -->
+<aside class="dispatch-sidebar" id="adminSidebar">
+    <div class="sidebar-rider-info">Logged in as: <strong id="adminName">Admin</strong></div>
+    <nav>
+        <div class="nav-link active" onclick="switchAdminView('dashboard')">📊 Dashboard</div>
+        <div class="nav-link" onclick="switchAdminView('menu')">🍽️ Menu CRUD</div>
+        <div class="nav-link" onclick="switchAdminView('orders')">📦 All Orders</div>
+    </nav>
+    <div style="margin-top: auto; padding: 20px; border-top: 1px solid #333;">
+        <a href="index.html" style="color: #ff6b6b; text-decoration: none;">🚪 Logout</a>
+    </div>
+</aside>
+
+    <!-- Menu -->
+<div id="menuSection" class="admin-section" style="display:none;">
+    <h1>Menu Management</h1>
+    <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+        <input type="text" id="menuSearch" placeholder="Search name, category, or code..." onkeyup="filterMenu()" style="padding: 8px; flex: 1;">
+        <select id="menuSort" onchange="sortMenu()" style="padding: 8px;">
+            <option value="itemname">Sort by Name</option>
+            <option value="unitprice">Sort by Price</option>
+            <option value="category">Sort by Category</option>
+        </select>
+    </div>
+    <button class="btn-add" onclick="openProductModal()">+ Add New Product</button>
+    <table class="admin-table">...</table>
+    </div>
 
     <!-- Main Content -->
     <main class="dispatch-main" id="mainContent">

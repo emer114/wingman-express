@@ -142,3 +142,50 @@ async function loadAdminOrders() {
         </tr>
     `).join('');
 }
+
+// ... existing variables ...
+let allProducts = []; // Para sa filter
+
+// --- Bagong Functions ---
+function filterMenu() {
+    const query = document.getElementById('menuSearch').value.toLowerCase();
+    const filtered = allProducts.filter(p => 
+        p.itemname.toLowerCase().includes(query) || 
+        p.category.toLowerCase().includes(query) ||
+        p.itemcode.toLowerCase().includes(query)
+    );
+    renderMenuBody(filtered);
+}
+
+function sortMenu() {
+    const sortBy = document.getElementById('menuSort').value;
+    const sorted = [...allProducts].sort((a, b) => {
+        if (typeof a[sortBy] === 'string') return a[sortBy].localeCompare(b[sortBy]);
+        return a[sortBy] - b[sortBy];
+    });
+    renderMenuBody(sorted);
+}
+
+// I-refactor ang loadAdminMenu
+async function loadAdminMenu() {
+    const { data } = await supabaseClient.from('products').select('*');
+    allProducts = data || [];
+    renderMenuBody(allProducts);
+}
+
+// I-hiwalay ang render logic para sa search/sort
+function renderMenuBody(productsToRender) {
+    const tbody = document.getElementById('menuTableBody');
+    tbody.innerHTML = productsToRender.map(p => `
+        <tr>
+            <td>${p.itemcode}</td>
+            <td>${p.itemname}</td>
+            <td>${p.category}</td>
+            <td>₱${Number(p.unitprice).toFixed(2)}</td>
+            <td>${p.isavailable ? 'Available' : 'Sold Out'}</td>
+            <td>
+                <button class="btn-action btn-edit" onclick="editProduct(${p.productid}, '${p.itemcode}', '${p.itemname}', '${p.category}', ${p.unitprice})">Edit</button>
+            </td>
+        </tr>
+    `).join('');
+}
