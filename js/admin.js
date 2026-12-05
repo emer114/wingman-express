@@ -34,12 +34,14 @@ function switchAdminView(viewName) {
     document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
 
     const targetSection = document.getElementById(viewName + 'Section');
-    targetSection.style.display = 'block';
-    targetSection.classList.add('active');
+    if (targetSection) {
+        targetSection.style.display = 'block';
+        targetSection.classList.add('active');
+    }
     adminSidebar.classList.remove('open');
 
     if (viewName === 'dashboard') loadDashboardStats();
-    if (viewName === 'menu') loadAdminMenu();
+    if (viewName === 'menu') loadAdminMenu();    
     if (viewName === 'orders') loadAdminOrders();
 }
 
