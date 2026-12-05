@@ -58,7 +58,7 @@ async function loadDashboardStats() {
 // --- 2. Menu CRUD ---
 async function loadAdminMenu() {
     
-const { data, error } = await supabaseClient.from('Products').select('*').order('itemname');
+const { data, error } = await supabaseClient.from('products').select('*').order('itemname');
     if (error) {
         alert('Error loading menu: ' + error.message);
         return;
