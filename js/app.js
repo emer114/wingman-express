@@ -93,23 +93,47 @@ async function handleCustomerRegister(e) {
     toggleCustomerAuth('login');
 }
 
+// Helper para mag-hash ng password sa client side (katugma ng SHA256 sa PostgreSQL)
+async function sha256(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function handleStaffLogin(event) {
     event.preventDefault();
     const username = document.getElementById('staffUser').value.trim();
     const password = document.getElementById('staffPass').value;
 
+    // 1. Kunin ang user gamit ang username LANG (hindi kasama ang password sa query)
     const { data, error } = await supabaseClient
         .from('staffusers')
         .select('*')
         .eq('username', username)
-        .eq('passwordhash', password)
-        .single();
+        .maybeSingle();
 
-    // ... existing login logic ...
-// Sa loob ng handleStaffLogin
-const role = data.rolename.toLowerCase(); 
-if (role === 'kitchen') window.location.href = 'kitchen.html';
-else if (role === 'rider') window.location.href = 'dispatch.html';
-else if (role === 'admin') window.location.href = 'admin.html'; // Pumasok na!
-else alert('Role not recognized.');
+    // 2. Kung walang nahanap na user
+    if (error || !data) {
+        alert('Invalid username or password!');
+        return;
+    }
+
+    // 3. I-hash ang ininput na password at i-compare sa database
+    const inputHash = await sha256(password);
+    if (data.passwordhash !== inputHash) {
+        alert('Invalid username or password!');
+        return;
+    }
+
+    // 4. Success! I-save ang session
+    sessionStorage.setItem('wingmanStaff', JSON.stringify(data));
+
+    // 5. I-redirect base sa role (lowercase para sigurado)
+    const role = data.rolename.toLowerCase();
+    if (role === 'kitchen') window.location.href = 'kitchen.html';
+    else if (role === 'rider') window.location.href = 'dispatch.html';
+    else if (role === 'admin') window.location.href = 'admin.html';
+    else alert('Role not recognized.');
 }
