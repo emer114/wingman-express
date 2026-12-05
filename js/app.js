@@ -106,11 +106,10 @@ async function handleStaffLogin(event) {
         .single();
 
     // ... existing login logic ...
-    sessionStorage.setItem('wingmanStaff', JSON.stringify(data));
-
-    const role = data.rolename;
-    if (role === 'Kitchen') window.location.href = 'kitchen.html';
-    else if (role === 'Rider') window.location.href = 'dispatch.html';
-    else if (role === 'Admin') window.location.href = 'admin.html'; // Dito ang bagong redirect
-    else alert('Role not recognized.');
+// Sa loob ng handleStaffLogin
+const role = data.rolename.toLowerCase(); 
+if (role === 'kitchen') window.location.href = 'kitchen.html';
+else if (role === 'rider') window.location.href = 'dispatch.html';
+else if (role === 'admin') window.location.href = 'admin.html'; // Pumasok na!
+else alert('Role not recognized.');
 }
