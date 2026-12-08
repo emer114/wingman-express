@@ -51,21 +51,22 @@ function switchView(viewName) {
 // --- Load Orders Data from Supabase ---
 async function loadOrders() {
     // 1. Fetch Active Delivery assigned to THIS rider
-     
-const { data: active, error: activeError } = await supabaseClient
-    .from('deliveryorders')
-    .select('*')
-    .eq('assignedriderid', currentStaff.staffid)
-    .in('orderstatus', ['Out for Delivery', 'In Preparation']); // <--- ITO ANG MALI
+    const { data: active } = await supabaseClient
+        .from('deliveryorders')
+        .select('*')
+        .eq('assignedriderid', currentStaff.staffid)
+        .in('orderstatus', ['Out for Delivery', 'In Preparation']) // Dinagdagan natin
+        .maybeSingle();
 
-    // 2. Fetch Available Orders (Out for Delivery but NO assigned rider yet)
+    // 2. Fetch Available Orders (Orders that are ready for pickup)
+    // Palitan natin ang orderstatus na hinahanap
     const { data: available } = await supabaseClient
         .from('deliveryorders')
         .select('*')
-        .eq('orderstatus', 'Out for Delivery')
+        .in('orderstatus', ['Pending Delivery', 'In Preparation']) // Dito makikita ng rider ang new orders
         .is('assignedriderid', null);
 
-    // 3. Fetch History for THIS rider (Completed / Cancelled)
+    // 3. Fetch History... (Ito ay ok na)
     const { data: history } = await supabaseClient
         .from('deliveryorders')
         .select('*')
@@ -73,7 +74,7 @@ const { data: active, error: activeError } = await supabaseClient
         .in('orderstatus', ['Completed', 'Cancelled'])
         .order('updatedat', { ascending: false });
 
-    renderActive(activeOrder);
+    renderActive(active);
     renderAvailable(available);
     renderHistory(history);
 }
@@ -81,11 +82,7 @@ const { data: active, error: activeError } = await supabaseClient
 // --- Render Active Delivery ---
 function renderActive(order) {
     const container = document.getElementById('activeContainer');
-    
-    // Debug: tignan natin ano ang laman ng 'order'
-    console.log("Order Data in renderActive:", order);
-
-    if (!order || !order.orderid) {
+    if (!order) {
         container.innerHTML = '<p style="color:#888;">No active delivery right now.</p>';
         return;
     }
@@ -94,14 +91,15 @@ function renderActive(order) {
         <div class="delivery-card">
             <div class="card-header">
                 <strong>Order #${order.orderid}</strong>
-                <span class="info-label">₱${Number(order.totalamount || 0).toFixed(2)}</span>
+                <span class="info-label" style="text-align:right;">₱${Number(order.totalamount).toFixed(2)}</span>
             </div>
-            <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(order.deliveryaddress || '')}</div>
+            <div class="info-row"><span class="info-label">Customer:</span> ${escapeHtml(order.ordernote || 'Customer')}</div>
+            <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(order.deliveryaddress)}</div>
             <div class="info-row"><span class="info-label">Landmark:</span> ${escapeHtml(order.landmark || 'None')}</div>
             
             <div class="btn-group">
-                <button class="btn-dispatch btn-delivered" onclick="completeDelivery(${order.orderid})">Delivered</button>
-                <button class="btn-dispatch btn-failed" onclick="cancelDelivery(${order.orderid})">Cancelled</button>
+                <button class="btn-dispatch btn-delivered" onclick="completeDelivery(${order.orderid})">Mark as Delivered</button>
+                <button class="btn-dispatch btn-failed" onclick="cancelDelivery(${order.orderid})">Cancel / Failed</button>
             </div>
         </div>
     `;
@@ -161,22 +159,18 @@ function renderHistory(orders) {
 
 // --- Actions ---
 async function acceptOrder(orderId) {
-    // I-update natin ang rider AT ang status para lumabas sa Active View
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ 
-            assignedriderid: currentStaff.staffid,
-            orderstatus: 'Out for Delivery'
-        })
+        .update({ assignedriderid: currentStaff.staffid })
         .eq('orderid', orderId);
 
-    if (error) {
-        alert('Error: ' + error.message);
-    } else {
+    if (error) alert('Error: ' + error.message);
+    else {
         alert('Order accepted!');
         switchView('active');
+    }
 }
-}
+
 async function completeDelivery(orderId) {
     const { error } = await supabaseClient
         .from('deliveryorders')
@@ -191,10 +185,12 @@ async function completeDelivery(orderId) {
 }
 
 async function cancelDelivery(orderId) {
-    // Diretsong cancel na, no prompt
+    const reason = prompt('Please enter reason for failed delivery:');
+    if (!reason) return;
+
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ orderstatus: 'Cancelled', cancelreason: 'Cancelled by Rider' })
+        .update({ orderstatus: 'Cancelled', cancelreason: reason })
         .eq('orderid', orderId);
 
     if (error) alert('Error: ' + error.message);
