@@ -51,12 +51,11 @@ function switchView(viewName) {
 // --- Load Orders Data from Supabase ---
 async function loadOrders() {
     // 1. Fetch Active Delivery assigned to THIS rider
-    const { data: active } = await supabaseClient
+     const { data: active, error: activeError } = await supabaseClient
         .from('deliveryorders')
         .select('*')
         .eq('assignedriderid', currentStaff.staffid)
-        .eq('orderstatus', 'Out for Delivery')
-        .maybeSingle();
+        .in('orderstatus', ['Out for Delivery', 'In Preparation']); 
 
     // 2. Fetch Available Orders (Out for Delivery but NO assigned rider yet)
     const { data: available } = await supabaseClient
