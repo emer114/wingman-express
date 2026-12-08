@@ -438,3 +438,61 @@ body {
     font-weight: bold;
     cursor: pointer;
 }
+
+/* --- MOBILE RESPONSIVENESS FOR ORDER PAGE --- */
+@media (max-width: 768px) {
+    body {
+        height: auto;
+        overflow: auto; /* Payagan ang scrolling sa buong page */
+    }
+
+    .main-layout {
+        flex-direction: column; /* I-stack ang columns pababa */
+        overflow: visible;
+    }
+
+    .category-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+        flex-direction: row; /* Gawing pahalang ang categories */
+        overflow-x: auto; /* Payagan ang side scroll sa categories */
+        white-space: nowrap;
+        padding: 10px;
+    }
+
+    .category-sidebar h3 {
+        display: none; /* Itago ang 'Categories' title sa mobile para makatipid sa space */
+    }
+
+    .cat-nav-btn {
+        display: inline-block;
+        margin-right: 5px;
+    }
+
+    .catalog-section {
+        padding: 15px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); /* Mas maliit na cards sa mobile */
+        gap: 10px;
+    }
+
+    .tray-sidebar {
+        width: 100%;
+        border-left: none;
+        border-top: 2px solid #e5a93b;
+        height: auto;
+        max-height: 400px; /* Limitahan ang taas ng cart sa mobile */
+    }
+
+    .tray-header {
+        padding: 10px 15px;
+    }
+
+    .modal-card {
+        width: 95%; /* Gawing malapad ang checkout modal sa mobile */
+        padding: 20px;
+    }
+}
