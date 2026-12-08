@@ -27,14 +27,47 @@ const confirmCheckout = document.getElementById('confirmCheckout');
 // --- Init ---
 document.addEventListener('DOMContentLoaded', async () => {
     if (!currentUser) { window.location.href = 'index.html'; return; }
-    document.getElementById('userDisplay').textContent = currentUser.fullname;
     
+    document.getElementById('userDisplay').textContent = currentUser.fullname;
+    document.getElementById('infoPhone').textContent = currentUser.phonenumber || '-';
+    document.getElementById('infoAddress').textContent = currentUser.deliveryaddress || '-';
+    document.getElementById('infoLandmark').textContent = currentUser.landmark || 'None';
+
     await loadProducts();
     renderCategories();
     renderProducts();
     renderCart();
     loadCustomerOrders();
 });
+
+// Sidebar Toggle
+const custSidebarToggle = document.getElementById('custSidebarToggle');
+const customerSidebar = document.getElementById('customerSidebar');
+
+if (custSidebarToggle && customerSidebar) {
+    custSidebarToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        customerSidebar.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#customerSidebar') && !e.target.closest('#custSidebarToggle')) {
+            customerSidebar.classList.remove('open');
+        }
+    });
+}
+
+// Floating Cart Toggle
+const cartToggleBtn = document.getElementById('cartToggle');
+if (cartToggleBtn) {
+    cartToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tray = document.getElementById('floatingTray');
+        if (tray) {
+            tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
+        }
+    });
+}
 
 async function loadProducts() {
     const { data, error } = await supabaseClient
@@ -111,12 +144,11 @@ function renderCart() {
     cartItemsEl.innerHTML = '';
     const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
     
-    // Update both badges (floating button and tray header)
     if (cartCountBadge) cartCountBadge.textContent = totalItems;
     if (trayItemCount) trayItemCount.textContent = totalItems;
 
     if (cart.length === 0) {
-        cartItemsEl.innerHTML = `<div class="empty-tray">Your tray is empty.<br>Browse the menu and click items to add them.</div>`;
+        cartItemsEl.innerHTML = `<div class="empty-tray">Your tray is empty.</div>`;
     }
 
     let subtotal = 0;
@@ -142,7 +174,7 @@ function removeFromCart(productId) {
     renderCart();
 }
 
-// --- Checkout Modal Logic ---
+// --- Checkout Modal ---
 checkoutBtn.addEventListener('click', () => {
     document.getElementById('confName').textContent = currentUser.fullname;
     document.getElementById('confPhone').textContent = currentUser.phonenumber;
@@ -195,28 +227,10 @@ async function cancelCustomerOrder(orderId) {
         .update({ orderstatus: 'Cancelled', cancelreason: 'Cancelled by Customer' })
         .eq('orderid', orderId);
 
-    if (error) {
-        alert('Failed to cancel order: ' + error.message);
-    } else {
-        alert('Order cancelled successfully.');
-        loadCustomerOrders();
-    }
+    if (error) alert('Failed to cancel order: ' + error.message);
+    else { alert('Order cancelled.'); loadCustomerOrders(); }
 }
 
-// --- Notification Dropdown Toggle ---
-function toggleNotifDropdown() {
-    const dropdown = document.getElementById('notifDropdown');
-    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-}
-
-window.addEventListener('click', function(e) {
-    if (!e.target.closest('.notif-wrapper')) {
-        const dropdown = document.getElementById('notifDropdown');
-        if (dropdown) dropdown.style.display = 'none';
-    }
-});
-
-// --- Load Customer Orders into Notification & Status ---
 async function loadCustomerOrders() {
     const { data, error } = await supabaseClient
         .from('deliveryorders')
@@ -227,20 +241,10 @@ async function loadCustomerOrders() {
     if (error) return;
 
     const notifContent = document.getElementById('notifContent');
-    const notifBadge = document.getElementById('notifBadge');
     
     if (!data || data.length === 0) {
         if (notifContent) notifContent.innerHTML = `<p style="font-size: 13px; color: #777; text-align: center;">No active orders</p>`;
-        if (notifBadge) notifBadge.style.display = 'none';
         return;
-    }
-
-    const activeOrders = data.filter(o => o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
-    if (activeOrders.length > 0) {
-        notifBadge.textContent = activeOrders.length;
-        notifBadge.style.display = 'inline-block';
-    } else {
-        notifBadge.style.display = 'none';
     }
 
     if (notifContent) {
@@ -253,7 +257,7 @@ async function loadCustomerOrders() {
 
             return `
                 <div style="border-bottom: 1px solid #f1f1f1; padding: 8px 0; font-size: 13px;">
-                    <div style="display: flex; justify-content: space-width; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
                         <strong>Order #${o.orderid}</strong>
                         <span style="background: ${statusColor}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${o.orderstatus}</span>
                     </div>
@@ -265,17 +269,6 @@ async function loadCustomerOrders() {
             `;
         }).join('');
     }
-}
-
-// Toggle floating tray list visibility
-const cartToggleBtn = document.getElementById('cartToggle');
-if (cartToggleBtn) {
-    cartToggleBtn.addEventListener('click', () => {
-        const tray = document.getElementById('floatingTray');
-        if (tray) {
-            tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
-        }
-    });
 }
 
 function escapeHtml(str) { 
