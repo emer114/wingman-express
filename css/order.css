@@ -484,7 +484,7 @@ body {
         border-left: none;
         border-top: 2px solid #e5a93b;
         height: auto;
-        max-height: 400px; /* Limitahan ang taas ng cart sa mobile */
+        max-height: 50; /* Limitahan ang taas ng cart sa mobile */
     }
 
     .tray-header {
