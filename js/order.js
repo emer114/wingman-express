@@ -289,40 +289,32 @@ function escapeHtml(str) {
     return div.innerHTML; 
 }
 
+// --- RIGHT SIDEBAR & VIEW SWITCHING LOGIC (SINGLE DEFINITION) ---
 
 // Open sidebar
-// --- Open sidebar (Dito itatago ang cart button) ---
 function openCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay || !cartToggleBtn) return;
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
-    
-    // ITAGO ANG CART BUTTON KUNG BUKAS ANG SIDEBAR
-    cartToggleBtn.style.display = 'none'; 
-    document.getElementById('floatingTray').style.display = 'none'; // I-close din ang tray kung nakabukas
+    setTimeout(() => sidebarOverlay.classList.add('show'), 10);
+    cartToggleBtn.classList.add('hidden-cart');
 }
 
-// --- Close sidebar (Dito ibabalik ang cart button) ---
+// Close sidebar
 function closeCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
     customerSidebar.classList.remove('open');
-    sidebarOverlay.style.display = 'none';
-    
-    // IBALIK ANG CART BUTTON KUNG SARA NA ANG SIDEBAR
-    cartToggleBtn.style.display = 'flex'; 
-}
-
-// --- Floating Tray (Food list popup) logic ---
-if (cartToggleBtn) {
-    cartToggleBtn.addEventListener('click', () => {
-        const tray = document.getElementById('floatingTray');
-        // I-toggle ang visibility ng food list
-        if (tray.style.display === 'none' || tray.style.display === '') {
-            tray.style.display = 'flex';
-        } else {
-            tray.style.display = 'none';
+    sidebarOverlay.classList.remove('show');
+    setTimeout(() => {
+        if (!customerSidebar.classList.contains('open')) {
+            sidebarOverlay.style.display = 'none';
         }
-    });
+    }, 300);
+    
+    const menuView = document.getElementById('menuViewSection');
+    if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
+        cartToggleBtn.classList.remove('hidden-cart');
+    }
 }
 
 // Switch between Menu and History views
