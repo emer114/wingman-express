@@ -292,31 +292,53 @@ function escapeHtml(str) {
 // --- RIGHT SIDEBAR & VIEW SWITCHING LOGIC (SINGLE DEFINITION) ---
 
 // Open sidebar
+// --- Open Sidebar ---
 function openCustomerSidebar() {
-    if (!customerSidebar || !sidebarOverlay || !cartToggleBtn) return;
+    if (!customerSidebar || !sidebarOverlay) return;
+    
+    // I-close muna ang cart tray kung bukas ito
+    document.getElementById('floatingTray').style.display = 'none';
+    
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
     setTimeout(() => sidebarOverlay.classList.add('show'), 10);
-    cartToggleBtn.classList.add('hidden-cart');
+    
+    // Itago ang cart button habang bukas ang sidebar
+    if (cartToggleBtn) cartToggleBtn.style.display = 'none';
 }
 
-// Close sidebar
+// --- Close Sidebar ---
 function closeCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
+    
+    // Ibalik ang cart button
+    if (cartToggleBtn) cartToggleBtn.style.display = 'flex';
+    
     setTimeout(() => {
         if (!customerSidebar.classList.contains('open')) {
             sidebarOverlay.style.display = 'none';
         }
     }, 300);
-    
-    const menuView = document.getElementById('menuViewSection');
-    if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
-        cartToggleBtn.classList.remove('hidden-cart');
-    }
 }
 
+// --- Cart Tray Logic ---
+if (cartToggleBtn) {
+    cartToggleBtn.addEventListener('click', () => {
+        const tray = document.getElementById('floatingTray');
+        const isSidebarOpen = customerSidebar.classList.contains('open');
+
+        // Huwag buksan ang tray kung bukas ang sidebar
+        if (isSidebarOpen) return;
+
+        if (tray.style.display === 'none' || tray.style.display === '') {
+            tray.style.display = 'flex';
+        } else {
+            tray.style.display = 'none';
+        }
+    });
+}
 // Switch between Menu and History views
 function switchCustomerView(viewType) {
     closeCustomerSidebar();
