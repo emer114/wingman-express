@@ -52,34 +52,6 @@
             </div>
             <div class="product-grid" id="productGrid"></div>
         </section>
-
-        <!-- Column 3: Tray / Cart Sidebar -->
-        <aside class="tray-sidebar">
-            <div class="tray-header">
-                <h3>Your Order</h3>
-                <span class="badge" id="cartCount">0</span>
-            </div>
-
-            <div class="tray-items-box" id="cartItems">
-                <div class="empty-tray">
-                    Your tray is empty.<br>
-                    Browse the menu and click items to add them.
-                </div>
-            </div>
-
-            <div class="tray-footer">
-                <div class="calc-row">
-                    <span>Subtotal</span>
-                    <span id="cartSubtotal">₱0.00</span>
-                </div>
-                <hr class="divider">
-                <div class="calc-row total-row">
-                    <span>Total</span>
-                    <span id="cartTotal">₱0.00</span>
-                </div>
-                <button class="checkout-action-btn" id="checkoutBtn" disabled>Checkout</button>
-            </div>
-        </aside>
                 
 
     </div>
@@ -118,36 +90,33 @@
         </div>
     </div>
 
-        <!-- Floating Cart Button -->
-            <div class="my-cart-btn" id="cartToggle">
-        <span class="my-badge" id="cartCountBadge">0</span>
-        🛒
-    </div>
+       <!-- Floating Cart Button -->
+<div class="my-cart-btn" id="cartToggle">
+    <span class="my-badge" id="cartCountBadge">0</span>
+    🛒
+</div>
 
-        <!-- Floating Tray List (Naka-hide by default) -->
-        <aside class="floating-tray-list" id="floatingTray" style="display: none;">
-            <div class="tray-header">
-                <h3>Your Order</h3>
-                <span class="badge-total" id="trayItemCount">0</span>
-            </div>
-            
-            <div class="tray-items-container" id="cartItems">
-                <!-- Dito papasok ang mga food items via JS -->
-            </div>
-
-            <div class="tray-footer">
-                <div class="calc-row">
-                    <span>Subtotal</span>
-                    <span id="cartSubtotal">₱0.00</span>
+            <!-- Floating Tray List -->
+            <aside class="floating-tray-list" id="floatingTray" style="display: none;">
+                <div class="tray-header">
+                    <h3>Your Order</h3>
+                    <span class="badge-total" id="trayItemCount">0</span>
                 </div>
-                <div class="calc-row total-row">
-                    <span>Total</span>
-                    <span id="cartTotal">₱335.00</span>
+                <div class="tray-items-container" id="cartItems">
+                    <div class="empty-tray">Your tray is empty.</div>
                 </div>
-                <button class="checkout-action-btn" id="checkoutBtn">Checkout</button>
-            </div>
-            
-</aside>
+                <div class="tray-footer">
+                    <div class="calc-row">
+                        <span>Subtotal</span>
+                        <span id="cartSubtotal">₱0.00</span>
+                    </div>
+                    <div class="calc-row total-row">
+                        <span>Total</span>
+                        <span id="cartTotal">₱0.00</span>
+                    </div>
+                    <button class="checkout-action-btn" id="checkoutBtn" disabled>Checkout</button>
+                </div>
+            </aside>
 
     <!-- Supabase CDN Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
