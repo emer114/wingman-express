@@ -49,27 +49,28 @@ function switchView(viewName) {
 }
 
 // --- Load Orders Data from Supabase ---
+// --- Load Orders Data from Supabase ---
 async function loadOrders() {
-    // Isang fetch lang para sa lahat, para hindi mag-conflict
     const { data, error } = await supabaseClient
         .from('deliveryorders')
         .select('*, customers(fullname), orderdetails(quantity, products(itemname))')
         .in('orderstatus', ['Out for Delivery', 'Pending Delivery', 'In Preparation', 'Completed', 'Cancelled']);
 
     if (error) { 
-        console.error("Supabase Error:", error); 
+        console.error("Supabase Error:", error);
+        alert("Database Error: " + error.message); // Dito natin makikita ang totoong error
         return; 
     }
 
     const orders = data || [];
-    console.log("Orders loaded:", orders); // Check mo sa F12 Console kung may laman ito
 
     // 1. Render Active
     const myOrder = orders.find(o => o.assignedriderid === currentStaff.staffid && o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
     renderActive(myOrder);
 
     // 2. Render Available (Status: Pending Delivery, assignedriderid IS NULL)
-    const available = orders.filter(o => (o.orderstatus === 'Out for Delivery' || o.orderstatus === 'In Preparation') && o.assignedriderid === null);
+    const available = orders.filter(o => o.orderstatus === 'Pending Delivery' && o.assignedriderid === null);
+    renderAvailable(available);
     
     // 3. History
     const history = orders.filter(o => o.assignedriderid === currentStaff.staffid && (o.orderstatus === 'Completed' || o.orderstatus === 'Cancelled'));
