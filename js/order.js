@@ -227,49 +227,46 @@ window.addEventListener('click', function(e) {
 });
 
 // --- Load Customer Orders into Notification & Status ---
-async function loadCustomerHistoryView() {
-    const container = document.getElementById('customerHistoryContainer');
-    if (!container) return;
+// --- Open Sidebar ---
+function openCustomerSidebar() {
+    if (!customerSidebar || !sidebarOverlay) return;
+    
+    // 1. I-close ang tray kung bukas ito
+    if (floatingTray) floatingTray.style.display = 'none';
+    
+    // 2. I-hide ang Cart Button
+    if (cartToggleBtn) cartToggleBtn.style.display = 'none'; 
+    
+    customerSidebar.classList.add('open');
+    sidebarOverlay.style.display = 'block';
+    setTimeout(() => sidebarOverlay.classList.add('show'), 10);
+}
 
-    container.innerHTML = '<p style="color:#888;">Loading order history...</p>';
+// --- Close Sidebar ---
+function closeCustomerSidebar() {
+    if (!customerSidebar || !sidebarOverlay) return;
+    customerSidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('show');
+    
+    // 3. IBALIK ang Cart Button
+    if (cartToggleBtn) cartToggleBtn.style.display = 'flex'; 
+    
+    setTimeout(() => {
+        if (!customerSidebar.classList.contains('open')) {
+            sidebarOverlay.style.display = 'none';
+        }
+    }, 300);
+}
 
-    // Dagdagan natin ng log para makita natin sa F12 Console kung ano ang nakukuha
-    const { data, error } = await supabaseClient
-        .from('deliveryorders')
-        .select('*, orderdetails(quantity, subtotal, products(itemname))')
-        .eq('customerid', currentUser.customerid)
-        .order('orderdate', { ascending: false });
+// --- Tray Toggle ---
+if (cartToggleBtn) {
+    cartToggleBtn.addEventListener('click', () => {
+        // 4. HUWAG BUKSAN ang cart kung bukas ang sidebar
+        if (customerSidebar.classList.contains('open')) return;
 
-    console.log("Customer Orders Data:", data); // <--- TINGNAN MO ITO SA CONSOLE
-
-    if (error) {
-        container.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        container.innerHTML = '<p style="color:#888;">No history yet.</p>';
-        return;
-    }
-
-    // Render lahat (Completed, Cancelled, pati active)
-    container.innerHTML = data.map(o => {
-        let statusColor = '#f39c12'; // Default
-        if (o.orderstatus === 'In Preparation') statusColor = '#3498db';
-        else if (o.orderstatus === 'Out for Delivery') statusColor = '#9b59b6';
-        else if (o.orderstatus === 'Completed') statusColor = '#2ecc71';
-        else if (o.orderstatus === 'Cancelled') statusColor = '#e74c3c';
-
-        return `
-            <div style="border:1px solid #ddd; padding:15px; margin-bottom:10px; border-radius:8px;">
-                <strong>Order #${o.orderid}</strong>
-                <span style="background:${statusColor}; color:white; padding:2px 8px; border-radius:4px; float:right;">${o.orderstatus}</span>
-                <p>Address: ${o.deliveryaddress}</p>
-                <p>Total: ₱${Number(o.totalamount).toFixed(2)}</p>
-                ${o.cancelreason ? `<p style="color:red;">Reason: ${o.cancelreason}</p>` : ''}
-            </div>
-        `;
-    }).join('');
+        const tray = document.getElementById('floatingTray');
+        tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
+    });
 }
 
 // Toggle floating tray list visibility
@@ -292,47 +289,31 @@ function escapeHtml(str) {
 // --- RIGHT SIDEBAR & VIEW SWITCHING LOGIC (SINGLE DEFINITION) ---
 
 // Open sidebar
-// --- Open Sidebar ---
 function openCustomerSidebar() {
-    if (!customerSidebar || !sidebarOverlay) return;
-    
-    // I-close ang tray kung bukas ito
-    document.getElementById('floatingTray').style.display = 'none';
-    
+    if (!customerSidebar || !sidebarOverlay || !cartToggleBtn) return;
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
     setTimeout(() => sidebarOverlay.classList.add('show'), 10);
-    
-    // Gamitin ang class na 'hidden-cart' para itago ang button
-    if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
+    cartToggleBtn.classList.add('hidden-cart');
 }
 
-// --- Close Sidebar ---
+// Close sidebar
 function closeCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
-    
-    // Siguraduhing bumalik ang button
-    if (cartToggleBtn) cartToggleBtn.classList.remove('hidden-cart');
-    
     setTimeout(() => {
         if (!customerSidebar.classList.contains('open')) {
             sidebarOverlay.style.display = 'none';
         }
     }, 300);
+    
+    const menuView = document.getElementById('menuViewSection');
+    if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
+        cartToggleBtn.classList.remove('hidden-cart');
+    }
 }
 
-// --- Tray Toggle ---
-if (cartToggleBtn) {
-    cartToggleBtn.addEventListener('click', () => {
-        // HUWAG BUKSAN kung bukas ang sidebar
-        if (customerSidebar.classList.contains('open')) return;
-
-        const tray = document.getElementById('floatingTray');
-        tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
-    });
-}
 // Switch between Menu and History views
 function switchCustomerView(viewType) {
     closeCustomerSidebar();
