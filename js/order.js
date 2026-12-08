@@ -227,54 +227,49 @@ window.addEventListener('click', function(e) {
 });
 
 // --- Load Customer Orders into Notification & Status ---
-async function loadCustomerOrders() {
+async function loadCustomerHistoryView() {
+    const container = document.getElementById('customerHistoryContainer');
+    if (!container) return;
+
+    container.innerHTML = '<p style="color:#888;">Loading order history...</p>';
+
+    // Dagdagan natin ng log para makita natin sa F12 Console kung ano ang nakukuha
     const { data, error } = await supabaseClient
         .from('deliveryorders')
-        .select('*')
+        .select('*, orderdetails(quantity, subtotal, products(itemname))')
         .eq('customerid', currentUser.customerid)
         .order('orderdate', { ascending: false });
 
-    if (error) return;
+    console.log("Customer Orders Data:", data); // <--- TINGNAN MO ITO SA CONSOLE
 
-    const notifContent = document.getElementById('notifContent');
-    const notifBadge = document.getElementById('notifBadge');
-    
-    if (!data || data.length === 0) {
-        if (notifContent) notifContent.innerHTML = `<p style="font-size: 13px; color: #777; text-align: center;">No active orders</p>`;
-        if (notifBadge) notifBadge.style.display = 'none';
+    if (error) {
+        container.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
         return;
     }
 
-    const activeOrders = data.filter(o => o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
-    if (activeOrders.length > 0) {
-        notifBadge.textContent = activeOrders.length;
-        notifBadge.style.display = 'inline-block';
-    } else {
-        notifBadge.style.display = 'none';
+    if (!data || data.length === 0) {
+        container.innerHTML = '<p style="color:#888;">No history yet.</p>';
+        return;
     }
 
-    if (notifContent) {
-        notifContent.innerHTML = data.map(o => {
-            let statusColor = '#f39c12';
-            if (o.orderstatus === 'In Preparation') statusColor = '#3498db';
-            if (o.orderstatus === 'Out for Delivery') statusColor = '#9b59b6';
-            if (o.orderstatus === 'Completed') statusColor = '#2ecc71';
-            if (o.orderstatus === 'Cancelled') statusColor = '#e74c3c';
+    // Render lahat (Completed, Cancelled, pati active)
+    container.innerHTML = data.map(o => {
+        let statusColor = '#f39c12'; // Default
+        if (o.orderstatus === 'In Preparation') statusColor = '#3498db';
+        else if (o.orderstatus === 'Out for Delivery') statusColor = '#9b59b6';
+        else if (o.orderstatus === 'Completed') statusColor = '#2ecc71';
+        else if (o.orderstatus === 'Cancelled') statusColor = '#e74c3c';
 
-            return `
-                <div style="border-bottom: 1px solid #f1f1f1; padding: 8px 0; font-size: 13px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <strong>Order #${o.orderid}</strong>
-                        <span style="background: ${statusColor}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${o.orderstatus}</span>
-                    </div>
-                    <p style="margin: 4px 0; color: #555;">Total: ₱${Number(o.totalamount).toFixed(2)}</p>
-                    ${o.orderstatus === 'Pending Delivery' ? 
-                        `<button onclick="cancelCustomerOrder(${o.orderid})" style="background: #e74c3c; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; margin-top: 4px;">Cancel Order</button>` 
-                        : ''}
-                </div>
-            `;
-        }).join('');
-    }
+        return `
+            <div style="border:1px solid #ddd; padding:15px; margin-bottom:10px; border-radius:8px;">
+                <strong>Order #${o.orderid}</strong>
+                <span style="background:${statusColor}; color:white; padding:2px 8px; border-radius:4px; float:right;">${o.orderstatus}</span>
+                <p>Address: ${o.deliveryaddress}</p>
+                <p>Total: ₱${Number(o.totalamount).toFixed(2)}</p>
+                ${o.cancelreason ? `<p style="color:red;">Reason: ${o.cancelreason}</p>` : ''}
+            </div>
+        `;
+    }).join('');
 }
 
 // Toggle floating tray list visibility

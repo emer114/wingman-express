@@ -49,34 +49,68 @@ function switchView(viewName) {
 }
 
 // --- Load Orders Data from Supabase ---
+// --- Load Orders Data from Supabase ---
 async function loadOrders() {
-    // 1. Fetch Active Delivery assigned to THIS rider
-    const { data: activeList } = await supabaseClient
+    // Kinukuha na natin ang orders KASAMA ang items (orderdetails + products)
+    const { data, error } = await supabaseClient
         .from('deliveryorders')
-        .select('*')
-        .eq('assignedriderid', currentStaff.staffid)
-        .in('orderstatus', ['Out for Delivery', 'In Preparation']);
+        .select('*, customers(fullname), orderdetails(quantity, products(itemname))')
+        .in('orderstatus', ['Out for Delivery', 'Pending Delivery', 'In Preparation']); 
 
-    // 2. Fetch Available Orders (Orders that are 'Out for Delivery' but no rider assigned)
-    // Sinuportahan din natin ang 'Pending Delivery' kung sakaling gusto mong kunin ng rider agad
-    const { data: available } = await supabaseClient
-        .from('deliveryorders')
-        .select('*')
-        .in('orderstatus', ['Out for Delivery', 'Pending Delivery'])
-        .is('assignedriderid', null);
+    if (error) { console.error(error); return; }
 
-    // 3. History
+    const orders = data || [];
+    
+    // I-filter ang orders para sa rider na ito
+    const myOrder = orders.find(o => o.assignedriderid === currentStaff.staffid && o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
+    const available = orders.filter(o => o.orderstatus === 'Pending Delivery' && o.assignedriderid === null);
+
+    renderActive(myOrder);
+    renderAvailable(available);
+    
+    // Para sa History, kailangan din natin kunin ang order details
     const { data: history } = await supabaseClient
         .from('deliveryorders')
-        .select('*')
+        .select('*, orderdetails(quantity, products(itemname))')
         .eq('assignedriderid', currentStaff.staffid)
         .in('orderstatus', ['Completed', 'Cancelled'])
         .order('updatedat', { ascending: false });
 
-
-    renderActive(activeList && activeList.length > 0 ? activeList[0] : null);
-    renderAvailable(available || []);
     renderHistory(history || []);
+}
+
+// --- Render Active Delivery (FIXED) ---
+function renderActive(order) {
+    const container = document.getElementById('activeContainer');
+    if (!order) {
+        container.innerHTML = '<p style="color:#888;">No active delivery right now.</p>';
+        return;
+    }
+
+    // Listahan ng pagkain (hindi na hiwalay)
+    let itemsHtml = '';
+    if (order.orderdetails) {
+        order.orderdetails.forEach(d => {
+            itemsHtml += `<li>${d.quantity}× ${d.products?.itemname || 'Item'}</li>`;
+        });
+    }
+
+    container.innerHTML = `
+        <div class="delivery-card">
+            <div class="card-header">
+                <strong>Order #WX-${1000 + order.orderid}</strong>
+                <span class="info-label" style="text-align:right;">₱${Number(order.totalamount).toFixed(2)}</span>
+            </div>
+            <div class="info-row"><span class="info-label">Customer:</span> ${escapeHtml(order.customers?.fullname || 'Customer')}</div>
+            <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(order.deliveryaddress)}</div>
+            <div class="info-row"><span class="info-label">Items:</span> <ul>${itemsHtml}</ul></div>
+            
+            <div class="btn-group">
+                <button class="btn-dispatch btn-delivered" onclick="completeDelivery(${order.orderid})">Mark as Delivered</button>
+                <button class="btn-dispatch btn-failed" onclick="cancelDelivery(${order.orderid})">Cancel / Failed</button>
+            </div>
+        </div>
+    `;
 }
 
 // --- Render Active Delivery ---
