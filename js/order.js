@@ -29,6 +29,7 @@ const menuToggleBtn = document.getElementById('menuToggleBtn');
 const customerSidebar = document.getElementById('customerSidebar');
 const sidebarOverlay = document.getElementById('sidebarOverlay');
 const cartToggleBtn = document.getElementById('cartToggle');
+const floatingTray = document.getElementById('floatingTray');
 
 // --- Init ---
 document.addEventListener('DOMContentLoaded', async () => {
@@ -243,59 +244,40 @@ window.addEventListener('click', function(e) {
 });
 
 // --- Load Customer Orders into Notification & Status ---
-// --- Open Sidebar ---
-function openCustomerSidebar() {
-    if (!customerSidebar || !sidebarOverlay) return;
-    
-    // 1. I-close ang tray kung bukas ito
-    if (floatingTray) floatingTray.style.display = 'none';
-    
-    // 2. I-hide ang Cart Button
-    if (cartToggleBtn) cartToggleBtn.style.display = 'none'; 
-    
-    customerSidebar.classList.add('open');
-    sidebarOverlay.style.display = 'block';
-    setTimeout(() => sidebarOverlay.classList.add('show'), 10);
-}
-
-// --- Close Sidebar ---
 function closeCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
+
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
-    
-    // 3. IBALIK ang Cart Button
-    if (cartToggleBtn) cartToggleBtn.style.display = 'flex'; 
-    
+
+    if (cartToggleBtn) {
+        cartToggleBtn.style.display = 'flex';
+    }
+
     setTimeout(() => {
         if (!customerSidebar.classList.contains('open')) {
             sidebarOverlay.style.display = 'none';
         }
     }, 300);
-}
 
+    const menuView = document.getElementById('menuViewSection');
+
+    if (menuView && menuView.style.display !== 'none') {
+        cartToggleBtn?.classList.remove('hidden-cart');
+    }
+}
 // --- Tray Toggle ---
-if (cartToggleBtn) {
+if (cartToggleBtn && floatingTray) {
     cartToggleBtn.addEventListener('click', () => {
-        // 4. HUWAG BUKSAN ang cart kung bukas ang sidebar
-        if (customerSidebar.classList.contains('open')) return;
 
-        const tray = document.getElementById('floatingTray');
-        tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
-    });
-}
-
-// Toggle floating tray list visibility
-if (cartToggleBtn) {
-    cartToggleBtn.addEventListener('click', () => {
-        const tray = document.getElementById('floatingTray');
-
-        if (tray) {
-            tray.style.display =
-                (tray.style.display === 'none' || tray.style.display === '')
-                    ? 'flex'
-                    : 'none';
+        // Prevent opening cart while sidebar is open
+        if (customerSidebar?.classList.contains('open')) {
+            return;
         }
+
+        const isHidden = floatingTray.style.display === 'none';
+
+        floatingTray.style.display = isHidden ? 'flex' : 'none';
     });
 }
 
