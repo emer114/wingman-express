@@ -49,34 +49,32 @@ function switchView(viewName) {
 }
 
 // --- Load Orders Data from Supabase ---
-// --- Load Orders Data from Supabase ---
 async function loadOrders() {
-    // Kinukuha na natin ang orders KASAMA ang items (orderdetails + products)
+    // Isang fetch lang para sa lahat, para hindi mag-conflict
     const { data, error } = await supabaseClient
         .from('deliveryorders')
         .select('*, customers(fullname), orderdetails(quantity, products(itemname))')
-        .in('orderstatus', ['Out for Delivery', 'Pending Delivery', 'In Preparation']); 
+        .in('orderstatus', ['Out for Delivery', 'Pending Delivery', 'In Preparation', 'Completed', 'Cancelled']);
 
-    if (error) { console.error(error); return; }
+    if (error) { 
+        console.error("Supabase Error:", error); 
+        return; 
+    }
 
     const orders = data || [];
-    
-    // I-filter ang orders para sa rider na ito
-    const myOrder = orders.find(o => o.assignedriderid === currentStaff.staffid && o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
-    const available = orders.filter(o => o.orderstatus === 'Pending Delivery' && o.assignedriderid === null);
+    console.log("Orders loaded:", orders); // Check mo sa F12 Console kung may laman ito
 
+    // 1. Render Active
+    const myOrder = orders.find(o => o.assignedriderid === currentStaff.staffid && o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
     renderActive(myOrder);
+
+    // 2. Render Available (Status: Pending Delivery, assignedriderid IS NULL)
+    const available = orders.filter(o => o.orderstatus === 'Pending Delivery' && o.assignedriderid === null);
     renderAvailable(available);
     
-    // Para sa History, kailangan din natin kunin ang order details
-    const { data: history } = await supabaseClient
-        .from('deliveryorders')
-        .select('*, orderdetails(quantity, products(itemname))')
-        .eq('assignedriderid', currentStaff.staffid)
-        .in('orderstatus', ['Completed', 'Cancelled'])
-        .order('updatedat', { ascending: false });
-
-    renderHistory(history || []);
+    // 3. History
+    const history = orders.filter(o => o.assignedriderid === currentStaff.staffid && (o.orderstatus === 'Completed' || o.orderstatus === 'Cancelled'));
+    renderHistory(history);
 }
 
 // --- Render Active Delivery (FIXED) ---
