@@ -17,44 +17,58 @@ body {
 
 /* Header */
 .app-header {
-    background-color: #ffffff;
-    border-bottom: 2px solid #e5a93b; /* Wingman Gold */
-    padding: 10px 25px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    background:#fff;
+    border-bottom:2px solid #e5a93b;
+    padding:10px 15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 5px rgba(0,0,0,0.05);
+    width:100%;
+    box-sizing:border-box;
 }
 
 .brand-container {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.app-logo {
-    height: 35px;
-    width: auto;
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 
 .app-title {
-    font-size: 18px;
-    font-weight: bold;
-    color: #e5a93b;
+    font-size:16px;
+    font-weight:bold;
+    color:#e5a93b;
+    line-height:1.2;
 }
 
 .app-title small {
-    display: block;
-    font-size: 10px;
-    color: #888;
-    font-weight: normal;
+    display:block;
+    font-size:9px;
+    color:#888;
+    font-weight:normal;
 }
 
-.user-panel {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    font-size: 13px;
+#userDisplay {
+    font-size:13px;
+    font-weight:600;
+    color:#444;
+}
+
+#menuToggleBtn {
+    background:none;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    color:#333;
+    padding:0;
+}
+
+.logout-text {
+    color:#e74c3c !important;
+    text-decoration:none;
+    font-weight:600;
+    font-size:14px;
+    display:block;
 }
 
 /* Logout button mobile fix */

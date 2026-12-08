@@ -33,8 +33,10 @@ const cartToggleBtn = document.getElementById('cartToggle');
 // --- Init ---
 document.addEventListener('DOMContentLoaded', async () => {
     if (!currentUser) { window.location.href = 'index.html'; return; }
-    const userNameEl = document.getElementById('sidebarUserName');
-if (userNameEl) userNameEl.textContent = currentUser.fullname;
+    
+    // Ipakita ang tunay na pangalan sa header
+    const userDisplay = document.getElementById('userDisplay');
+    if (userDisplay) userDisplay.textContent = currentUser.fullname || 'Customer';
     
     await loadProducts();
     renderCategories();

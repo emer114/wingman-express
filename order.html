@@ -12,35 +12,29 @@
 
 
        <!-- HEADER -->
-    <header class="app-header" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-bottom: 2px solid #e5a93b; position: relative;">
-        <div class="brand-container" style="display: flex; align-items: center; gap: 8px;">
-            <img src="image/wingman-express-symbol-dark.png" alt="Logo" class="app-logo" style="height: 32px;" onerror="this.style.display='none'">
-            <div class="app-title" style="font-size: 15px; font-weight: bold; color: #e5a93b;">Wingman Express<small style="display: block; font-size: 9px; color: #888; font-weight: normal;">Delivery Ordering System</small></div>
+    <header class="app-header" style="background:#fff; border-bottom:2px solid #e5a93b; padding:10px 15px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img src="image/wingman-express-symbol-dark.png" alt="Logo" class="app-logo" style="height:35px;" onerror="this.style.display='none'">
+            <div class="app-title" style="font-size:16px; font-weight:bold; color:#e5a93b;">Wingman Express<small style="display:block; font-size:9px; color:#888; font-weight:normal;">Delivery Ordering System</small></div>
         </div>
         
-        <div class="user-panel" style="display: flex; align-items: center; gap: 10px;">
-            <span id="userDisplay" style="font-size: 12px; font-weight: 600; color: #444; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Customer</span>
-            <!-- Malinis na Hamburger Button (Walang pangit na box border) -->
-            <button id="menuToggleBtn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #333; padding: 4px; display: flex; align-items: center; justify-content: center;">☰</button>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <span id="userDisplay" style="font-size:13px; font-weight:600; color:#444;"></span>
+            <button id="menuToggleBtn" style="background:none; border:none; font-size:20px; cursor:pointer; color:#333; padding:0; display:flex; align-items:center; justify-content:center;">☰</button>
         </div>
     </header>
 
     <!-- 2. RIGHT SLIDER (Scrollable, Rider-style) -->
-        <!-- RIGHT SLIDER (Clean Rider-style) -->
+        <!-- RIGHT SLIDER (Clean, may Logout) -->
     <aside class="customer-sidebar" id="customerSidebar">
         <div class="sidebar-content">
-            <div class="sidebar-header-info" style="padding: 15px 20px; border-bottom: 1px solid #eee; margin-bottom: 10px;">
-                <h3 style="margin: 0; font-size: 16px; color: #333;">Menu Navigation</h3>
-                <span id="sidebarUserName" style="font-size: 12px; color: #e5a93b; font-weight: bold;">User Account</span>
-            </div>
-            
             <nav class="sidebar-nav">
                 <div class="nav-item active" id="navMenu" onclick="switchCustomerView('menu')">
                     <span class="nav-icon">🍽️</span> Browse Menu
                 </div>
                 <div class="nav-item" id="navHistory" onclick="switchCustomerView('history')">
                     <span class="nav-icon">🔔</span> Notifications
-                    <span id="sidebarNotifBadge" class="sidebar-badge" style="display: none;">0</span>
+                    <span id="sidebarNotifBadge" class="sidebar-badge" style="display:none;">0</span>
                 </div>
             </nav>
 
