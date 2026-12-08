@@ -69,7 +69,7 @@ async function loadOrders() {
     renderActive(myOrder);
 
     // 2. Render Available (Status: Pending Delivery, assignedriderid IS NULL)
-    const available = orders.filter(o => o.orderstatus === 'Pending Delivery' && o.assignedriderid === null);
+    const available = orders.filter(o => (o.orderstatus === 'Pending Delivery' || o.orderstatus === 'In Preparation' || o.orderstatus === 'Out for Delivery') && o.assignedriderid === null);
     renderAvailable(available);
     
     // 3. History
