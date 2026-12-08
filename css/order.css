@@ -197,7 +197,7 @@ body {
     width: 300px;
     background-color: #ffffff;
     border-left: 1px solid #e0e0e0;
-    display: flex;
+    display: none !important;
     flex-direction: column;
 }
 
@@ -447,8 +447,8 @@ body {
     }
 
     .main-layout {
-        flex-direction: column; /* I-stack ang columns pababa */
-        overflow: visible;
+        flex-direction: row; /* I-stack ang columns pababa */
+        overflow: hidden;
     }
 
     .category-sidebar {
