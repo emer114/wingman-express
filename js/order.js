@@ -284,3 +284,101 @@ function escapeHtml(str) {
     div.textContent = str; 
     return div.innerHTML; 
 }
+
+// --- Right Sidebar & View Switching Logic ---
+const menuToggleBtn = document.getElementById('menuToggleBtn');
+const customerSidebar = document.getElementById('customerSidebar');
+const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+if (menuToggleBtn) {
+    menuToggleBtn.addEventListener('click', () => {
+        customerSidebar.classList.add('open');
+        if (sidebarOverlay) sidebarOverlay.style.display = 'block';
+    });
+}
+
+if (sidebarCloseBtn) {
+    sidebarCloseBtn.addEventListener('click', closeCustomerSidebar);
+}
+
+if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeCustomerSidebar);
+}
+
+function closeCustomerSidebar() {
+    customerSidebar.classList.remove('open');
+    if (sidebarOverlay) sidebarOverlay.style.display = 'none';
+}
+
+function switchCustomerView(viewType) {
+    closeCustomerSidebar();
+    const mainLayout = document.querySelector('.main-layout');
+    const historySection = document.getElementById('historySection');
+
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+
+    if (viewType === 'menu') {
+        if (mainLayout) mainLayout.style.display = 'flex';
+        if (historySection) historySection.style.display = 'none';
+    } else if (viewType === 'history') {
+        if (mainLayout) mainLayout.style.display = 'none';
+        if (historySection) historySection.style.display = 'block';
+        loadCustomerHistoryView();
+    }
+}
+
+async function loadCustomerHistoryView() {
+    const container = document.getElementById('customerHistoryContainer');
+    if (!container) return;
+
+    container.innerHTML = '<p style="color:#888;">Loading order history...</p>';
+
+    const { data, error } = await supabaseClient
+        .from('deliveryorders')
+        .select('*, orderdetails(quantity, subtotal, products(itemname))')
+        .eq('customerid', currentUser.customerid)
+        .order('orderdate', { ascending: false });
+
+    if (error) {
+        container.innerHTML = `<p style="color:red;">Error loading history: ${error.message}</p>`;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        container.innerHTML = '<p style="color:#888;">You have no past or active orders yet.</p>';
+        return;
+    }
+
+    container.innerHTML = data.map(o => {
+        let statusColor = '#f39c12';
+        if (o.orderstatus === 'In Preparation') statusColor = '#3498db';
+        if (o.orderstatus === 'Out for Delivery') statusColor = '#9b59b6';
+        if (o.orderstatus === 'Completed') statusColor = '#2ecc71';
+        if (o.orderstatus === 'Cancelled') statusColor = '#e74c3c';
+
+        let itemsList = '';
+        if (o.orderdetails) {
+            o.orderdetails.forEach(d => {
+                itemsList += `<li style="font-size:13px; color:#555;">${d.quantity}× ${d.products?.itemname || 'Item'} (₱${Number(d.subtotal).toFixed(2)})</li>`;
+            });
+        }
+
+        return `
+            <div style="background:white; border:1px solid #ddd; border-radius:10px; padding:15px; margin-bottom:12px; box-shadow:0 2px 5px rgba(0,0,0,0.03);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong>Order #${o.orderid}</strong>
+                    <span style="background:${statusColor}; color:white; padding:3px 8px; border-radius:5px; font-size:11px; font-weight:bold;">${o.orderstatus}</span>
+                </div>
+                <p style="margin:4px 0; font-size:13px; color:#666;">Delivery Address: ${escapeHtml(o.deliveryaddress)}</p>
+                <ul style="margin:5px 0 10px 20px; padding:0;">${itemsList}</ul>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f1f1; padding-top:8px;">
+                    <span style="font-weight:bold; color:#e5a93b;">Total: ₱${Number(o.totalamount).toFixed(2)}</span>
+                    ${o.orderstatus === 'Pending Delivery' ? 
+                        `<button onclick="cancelCustomerOrder(${o.orderid}); setTimeout(loadCustomerHistoryView, 1000);" style="background:#e74c3c; color:white; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-size:12px;">Cancel Order</button>` 
+                        : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
