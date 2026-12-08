@@ -46,6 +46,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateSidebarNotifCount();
     setInterval(updateSidebarNotifCount, 10000);
 });
+// Ilagay ang function na 'to sa order.js
+async function loadCustomerOrders() {
+    const { data, error } = await supabaseClient
+        .from('deliveryorders')
+        .select('*')
+        .eq('customerid', currentUser.customerid)
+        .order('orderdate', { ascending: false });
+
+    if (error) {
+        console.error('Error loading orders:', error);
+        return;
+    }
+
+    // I-render ang orders sa UI mo (halimbawa sa notif dropdown o order list)
+    console.log('Orders:', data);
+}
 
 async function loadProducts() {
     const { data, error } = await supabaseClient
