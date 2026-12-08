@@ -1,95 +1,656 @@
-/* --- Right Side Customer Sidebar --- */
-.customer-right-sidebar {
-    position: fixed;
-    top: 55px;
-    right: -320px;
-    width: 300px;
-    height: calc(100vh - 55px);
-    background: #ffffff;
-    box-shadow: -4px 0 15px rgba(0,0,0,0.15);
-    padding: 20px;
+/* Wingman Express - McDonald's Kiosk Style Theme (Light) */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f4; /* Light Gray Background */
+    color: #333;
+    height: 100vh;
     display: flex;
     flex-direction: column;
-    z-index: 999;
-    transition: right 0.3s ease;
-    overflow-y: auto;
+    overflow: hidden;
 }
 
-.customer-right-sidebar.open {
-    right: 0 !important;
+/* Header */
+.app-header {
+    background-color: #ffffff;
+    border-bottom: 2px solid #e5a93b; /* Wingman Gold */
+    padding: 10px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
 }
 
-.sidebar-user-header {
-    border-bottom: 2px solid #e5a93b;
-    padding-bottom: 12px;
-    margin-bottom: 15px;
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.sidebar-user-header h3 {
-    margin: 0;
-    font-size: 12px;
+.app-logo {
+    height: 35px;
+    width: auto;
+}
+
+.app-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #e5a93b;
+}
+
+.app-title small {
+    display: block;
+    font-size: 10px;
     color: #888;
-    text-transform: uppercase;
+    font-weight: normal;
 }
 
-.sidebar-user-header strong {
+.user-panel {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 13px;
+}
+
+/* Logout button mobile fix */
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: #e5a93b;
+    color: #fff !important;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none !important;
+    margin-left: auto; /* Isulod sa kanan ng header */
+}
+
+.logout-link:hover {
+    background: #d49a32;
+}
+
+@media (max-width: 768px) {
+    .user-panel {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100%;
+    }
+
+    .logout-link {
+        width: 100% !important;
+        justify-content: center !important;
+        margin-left: 0 !important;
+        font-size: 16px !important;
+        padding: 14px !important;
+    }
+}
+
+/* 3-Column Layout */
+.main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Column 1: Category Sidebar (Narrow & Tight) */
+.category-sidebar {
+    width: 150px; /* Reduced width */
+    background-color: #ffffff;
+    border-right: 1px solid #e0e0e0;
+    padding: 15px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.category-sidebar h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+    margin-bottom: 10px;
+    padding-left: 10px;
+}
+
+.cat-nav-btn {
+    background: transparent;
+    border: none;
+    color: #555;
+    padding: 10px 12px;
+    text-align: left;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cat-nav-btn:hover {
+    background-color: #f8f8f8;
+    color: #e5a93b;
+}
+
+.cat-nav-btn.active {
+    background-color: #e5a93b;
+    color: #ffffff;
+}
+
+/* Column 2: Catalog Section (Grid) */
+.catalog-section {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background-color: #fcfcfc;
+}
+
+.catalog-header h2 {
+    margin: 0 0 5px 0;
+    color: #111;
+    font-size: 22px;
+}
+
+.catalog-header p {
+    color: #777;
+    margin: 0 0 20px 0;
+    font-size: 12px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+/* Menu Card (White Theme) */
+.menu-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid #eee;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.menu-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border-color: #e5a93b;
+}
+
+.card-img-box {
+    background-color: #f9f9f9;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.card-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-details {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.menu-card h4 {
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    color: #222;
+}
+
+.card-price {
+    font-size: 15px;
+    font-weight: bold;
+    color: #d49a32;
+}
+
+/* Column 3: Tray / Cart Sidebar */
+.tray-sidebar {
+    width: 300px;
+    background-color: #ffffff;
+    border-left: 1px solid #e0e0e0;
+    display: none !important;
+    flex-direction: column;
+}
+
+.tray-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fafafa;
+}
+
+.tray-header h3 {
+    margin: 0;
     font-size: 16px;
     color: #111;
 }
 
-.sidebar-section {
-    margin-bottom: 20px;
-}
-
-.sidebar-section h4 {
-    margin: 0 0 10px 0;
-    font-size: 14px;
-    color: #e5a93b;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 5px;
-}
-
-.info-box p {
-    margin: 6px 0;
-    font-size: 13px;
-    color: #555;
-}
-
-.sidebar-logout-box {
-    margin-top: auto;
-    padding-top: 20px;
-    border-top: 1px solid #eee;
-}
-
-.logout-btn-link {
-    display: block;
-    width: 100%;
-    padding: 12px;
-    background: #d9534f;
-    color: white !important;
-    text-align: center;
-    border-radius: 8px;
+.badge {
+    background-color: #e5a93b;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
     font-weight: bold;
-    text-decoration: none !important;
-    font-size: 15px;
 }
 
-.logout-btn-link:hover {
-    background: #c9302c;
+.tray-items-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
 }
 
-.menu-toggle-btn {
-    background: #e5a93b;
+.empty-tray {
+    text-align: center;
+    color: #bbb;
+    margin-top: 60px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tray-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fdfdfd;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #f0f0f0;
+}
+
+.tray-item-info strong {
+    font-size: 12px;
+    color: #222;
+    display: block;
+}
+
+.tray-item-info small {
+    color: #999;
+    font-size: 10px;
+}
+
+.tray-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tray-item-actions span {
+    font-weight: bold;
+    color: #333;
+    font-size: 12px;
+}
+
+.btn-remove {
+    background: #f0f0f0;
+    color: #888;
+    border: none;
+    border-radius: 4px;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-remove:hover {
+    background: #ffeded;
+    color: #d9534f;
+}
+
+/* Tray Footer */
+.tray-footer {
+    padding: 20px;
+    background-color: #fafafa;
+    border-top: 1px solid #f0f0f0;
+}
+
+.calc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 8px;
+}
+
+.total-row {
+    font-size: 18px;
+    color: #e5a93b;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 10px 0;
+}
+
+.checkout-action-btn {
+    width: 100%;
+    background-color: #28a745;
     color: #fff;
     border: none;
-    padding: 8px 14px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.2s;
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2);
+}
+
+.checkout-action-btn:hover {
+    background-color: #218838;
+}
+
+.checkout-action-btn:disabled {
+    background-color: #ccc;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* Modal Overlay Styling */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-card {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    width: 400px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+.modal-card h3 {
+    margin: 0 0 5px 0;
+    color: #111;
+    font-size: 20px;
+}
+
+.modal-sub {
+    font-size: 12px;
+    color: #888;
+    margin: 0 0 20px 0;
+}
+
+.form-group-modal {
+    margin-bottom: 15px;
+}
+
+.form-group-modal label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+}
+
+.form-group-modal input {
+    width: 100%;
+    padding: 11px;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    color: #333;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.form-group-modal input:focus {
+    border-color: #e5a93b;
+    outline: none;
+    background-color: #fff;
+}
+
+.optional-tag {
+    color: #bbb;
+    font-weight: normal;
+    font-size: 11px;
+}
+
+.modal-btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.btn-cancel {
+    flex: 1;
+    background-color: #f5f5f5;
+    color: #666;
+    border: none;
+    padding: 12px;
     border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
-    font-size: 13px;
 }
 
-/* Floating Cart Button */
+.btn-confirm {
+    flex: 1;
+    background-color: #e5a93b;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+/* --- MOBILE RESPONSIVENESS FIX --- */
+@media (max-width: 768px) {
+    body {
+        height: auto !important;
+        overflow: auto !important;
+    }
+
+    /* I-stack ang categories at menu pababa */
+    .main-layout {
+        flex-direction: column !important;
+        display: block !important; /* Iniiwasan natin ang side-by-side */
+    }
+
+    /* Gawing pahalang (horizontal scroll) ang category sidebar sa taas */
+    .category-sidebar {
+        width: 100% !important;
+        height: auto !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        padding: 10px !important;
+        border-right: none !important;
+        border-bottom: 1px solid #eee !important;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: white;
+    }
+
+    .category-sidebar h3 {
+        display: none !important; /* Itago ang title sa mobile */
+    }
+
+    .cat-nav-btn {
+        display: inline-block !important;
+        margin-right: 10px !important;
+        padding: 8px 15px !important;
+        font-size: 12px !important;
+    }
+
+    /* LUMAPAD NA ANG MENU AREA DITO */
+    .catalog-section {
+        padding: 15px !important;
+        width: 100% !important;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr) !important; /* 2 columns lang sa mobile */
+        gap: 12px !important;
+    }
+
+    /* I-hide ang static tray (just in case may natira) */
+    .tray-sidebar {
+        display: none !important;
+    }
+}
+
+    .tray-header {
+        padding: 10px 15px;
+    }
+
+    .modal-card {
+        width: 95%; /* Gawing malapad ang checkout modal sa mobile */
+        padding: 20px;
+    }
+
+/* Floating Circle Button */
+.floating-cart-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    max-width: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    padding: 0;
+    background-color: #e5a93b;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 1001;
+    overflow: visible;
+}
+
+.floating-cart-container span {
+    font-size: 26px;   /* Ito ang kumokontrol sa laki ng 🛒 */
+    line-height: 1;
+    display: block;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: white;
+    color: black;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Floating List Card */
+.floating-tray-list {
+    position: fixed;
+    bottom: 100px; /* Sa itaas ng button */
+    right: 20px;
+    width: 350px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.tray-items-container {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+/* Para sa food item rows sa loob ng cart */
+.tray-item-row {
+    background: #fdfdfd;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+/* --- BULLETPROOF FLOATING CART BUTTON --- */
+.floating-cart-container {
+    all: unset !important;
+    position: fixed !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    width: 60px !important;
+    height: 60px !important;
+    background-color: #e5a93b !important; /* Kulay Ginto/Gold */
+    border-radius: 50% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
+    cursor: pointer !important;
+    z-index: 99999 !important;
+    font-size: 26px !important;
+    box-sizing: border-box !important;
+}
+
+.cart-badge {
+    position: absolute !important;
+    top: -4px !important;
+    right: -4px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-radius: 50% !important;
+    width: 22px !important;
+    height: 22px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-weight: bold !important;
+    font-size: 12px !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2) !important;
+}
+
 .my-cart-btn {
     position: fixed !important;
     bottom: 25px !important;
@@ -105,7 +666,8 @@
     font-size: 26px !important;
     box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
     cursor: pointer !important;
-    z-index: 998 !important;
+    z-index: 99999 !important;
+    border: none !important;
 }
 
 .my-badge {
@@ -123,74 +685,4 @@
     font-weight: bold !important;
     font-size: 12px !important;
     box-shadow: 0 2px 5px rgba(0,0,0,0.3) !important;
-}
-
-/* Floating Tray Container */
-.floating-tray-list {
-    position: fixed;
-    bottom: 95px;
-    right: 25px;
-    width: 340px;
-    max-width: 90vw;
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    display: flex;
-    flex-direction: column;
-    z-index: 998;
-    overflow: hidden;
-}
-
-/* --- MOBILE RESPONSIVENESS FIX --- */
-@media (max-width: 768px) {
-    body {
-        height: auto !important;
-        overflow: auto !important;
-    }
-
-    .main-layout {
-        flex-direction: column !important;
-        display: block !important;
-    }
-
-    .category-sidebar {
-        width: 100% !important;
-        height: auto !important;
-        flex-direction: row !important;
-        overflow-x: auto !important;
-        white-space: nowrap !important;
-        padding: 10px !important;
-        border-right: none !important;
-        border-bottom: 1px solid #eee !important;
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        background: white;
-    }
-
-    .category-sidebar h3 {
-        display: none !important;
-    }
-
-    .cat-nav-btn {
-        display: inline-block !important;
-        margin-right: 8px !important;
-        padding: 8px 14px !important;
-        font-size: 12px !important;
-    }
-
-    .catalog-section {
-        padding: 15px !important;
-        width: 100% !important;
-    }
-
-    .product-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 12px !important;
-    }
-
-    .customer-right-sidebar.open {
-        width: 100% !important;
-        right: 0 !important;
-    }
 }
