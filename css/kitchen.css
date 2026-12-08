@@ -366,3 +366,77 @@ main { flex: 1; min-height: 0; display: flex; }
     z-index: 50;
     max-width: 92vw;
 }
+
+/* --- MOBILE RESPONSIVENESS FOR KITCHEN DISPLAY --- */
+@media (max-width: 768px) {
+    body {
+        height: auto !important;
+        overflow: auto !important;
+    }
+
+    /* Gawing column ang header elements */
+    .app-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        padding: 15px !important;
+        gap: 15px !important;
+    }
+
+    .brand-container {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+
+    /* Tabs adjustment para hindi mag-overlap */
+    .tabs {
+        width: 100% !important;
+        overflow-x: auto !important;
+        padding-bottom: 5px !important;
+    }
+
+    .tab {
+        padding: 8px 15px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+
+    /* ITO ANG PINAKA-IMPORTANTENG CHANGE: Single Column Board */
+    .board {
+        grid-template-columns: 1fr !important; /* Isang column lang pababa */
+        padding: 10px !important;
+        gap: 20px !important;
+    }
+
+    .column {
+        min-height: auto !important;
+        max-height: none !important;
+    }
+
+    .col-body {
+        max-height: none !important; /* Payagan ang mahabang listahan pababa */
+        overflow-y: visible !important;
+    }
+
+    /* Palakihin ang mga buttons sa order cards para madaling i-tap */
+    .btn {
+        padding: 15px !important;
+        font-size: 14px !important;
+    }
+
+    /* Menu Availability list adjustment */
+    .menu-row {
+        grid-template-columns: 1fr auto !important; /* Pangalan at Switch lang, i-stack ang badge */
+        gap: 10px !important;
+        padding: 15px !important;
+    }
+
+    .pill {
+        display: none !important; /* Itago muna ang text badge sa mobile para sa space */
+    }
+
+    /* Modal / Dialog adjustment */
+    .modal {
+        width: 95% !important;
+        padding: 15px !important;
+    }
+}
