@@ -182,3 +182,65 @@ body::after {
 .form-toggle-text a:hover {
     text-decoration: underline;
 }
+
+/* --- Malinis at Maayos na Header para sa Mobile at Desktop --- */
+.app-header {
+    background-color: #ffffff;
+    border-bottom: 2px solid #e5a93b;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.app-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #e5a93b;
+    line-height: 1.2;
+}
+
+.app-title small {
+    display: block;
+    font-size: 10px;
+    color: #888;
+    font-weight: normal;
+}
+
+/* User panel para hindi magdikit ang pangalan at 3-lines button */
+.user-panel {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Sapat na agwat sa pagitan ng pangalan at ng 3 lines */
+}
+
+#userDisplay {
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    max-width: 120px; /* Limitahan ang haba para hindi lumagpas */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Magiging "Emerson..." kung mahaba man */
+}
+
+.hamburger-btn {
+    background: none;
+    border: none;
+    font-size: 26px;
+    cursor: pointer;
+    color: #333;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
