@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wingman Express - Rider Dashboard</title>
     <link rel="stylesheet" href="css/dispatch.css">
 </head>
+
 <body>
 
     <!-- Header with 3 Dots / Menu Toggle -->
@@ -17,29 +19,29 @@
 
 
     <!-- Sidebar (Scrollable) -->
-            <aside class="dispatch-sidebar" id="dispatchSidebar">
-                <div class="sidebar-rider-info">
-                    Logged in as: <strong id="riderName">Rider</strong>
-                </div>
-                
-                <nav style="display: flex; flex-direction: column; gap: 8px;">
-                    <div class="nav-link active" onclick="switchView('active')">Active Delivery</div>
-                    <div class="nav-link" onclick="switchView('available')">Available Orders</div>
-                    <div class="nav-link" onclick="switchView('history')">Delivery History</div>
-                    
-                    <!-- Logout ay kasama na sa scrollable list para sure na makikita -->
-                    <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px;">
-                        <a href="index.html" class="nav-link" style="color: #ff6b6b !important; text-decoration: none;">Logout</a>
-                    </div>
-                </nav>
-            </aside>
+    <!-- Sidebar -->
+    <aside class="dispatch-sidebar" id="dispatchSidebar">
+        <div class="sidebar-rider-info">
+            Logged in as: <strong id="riderName">Rider</strong>
+            <!-- Inilagay ang Logout dito sa taas para hindi na kailangan mag-scroll -->
+            <a href="index.html"
+                style="color: #ff6b6b; text-decoration: none; font-size: 13px; display: block; margin-top: 6px; font-weight: bold;">🚪
+                Logout Account</a>
+        </div>
+
+        <nav style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="nav-link active" onclick="switchView('active')">Active Delivery</div>
+            <div class="nav-link" onclick="switchView('available')"> Available Orders</div>
+            <div class="nav-link" onclick="switchView('history')">Delivery History</div>
+        </nav>
+    </aside>
 
     <!-- Main Content View -->
     <main class="dispatch-main" id="mainContent">
-        
+
         <!-- 1. ACTIVE DELIVERY VIEW (Default) -->
         <div id="activeSection" class="dispatch-view">
-            <h1 class="section-title">📍 Current Active Delivery</h1>
+            <h1 class="section-title">Current Active Delivery</h1>
             <div id="activeContainer">
                 <p style="color: #888;">No active delivery. Click the menu (⋮⋮⋮) to check 'Available Orders'!</p>
             </div>
@@ -47,13 +49,13 @@
 
         <!-- 2. AVAILABLE ORDERS VIEW -->
         <div id="availableSection" class="dispatch-view" style="display: none;">
-            <h1 class="section-title">📦 Orders Ready for Pickup</h1>
+            <h1 class="section-title">Orders Ready for Pickup</h1>
             <div id="availableContainer"></div>
         </div>
 
         <!-- 3. HISTORY VIEW -->
         <div id="historySection" class="dispatch-view" style="display: none;">
-            <h1 class="section-title">📜 Delivered Orders History</h1>
+            <h1 class="section-title">Delivered Orders History</h1>
             <div id="historyContainer"></div>
         </div>
 
@@ -62,4 +64,5 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/dispatch.js"></script>
 </body>
+
 </html>
