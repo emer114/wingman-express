@@ -160,18 +160,22 @@ function renderHistory(orders) {
 
 // --- Actions ---
 async function acceptOrder(orderId) {
+    // I-update natin ang rider AT ang status para lumabas sa Active View
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ assignedriderid: currentStaff.staffid })
+        .update({ 
+            assignedriderid: currentStaff.staffid,
+            orderstatus: 'Out for Delivery'
+        })
         .eq('orderid', orderId);
 
-    if (error) alert('Error: ' + error.message);
-    else {
+    if (error) {
+        alert('Error: ' + error.message);
+    } else {
         alert('Order accepted!');
         switchView('active');
-    }
 }
-
+}
 async function completeDelivery(orderId) {
     const { error } = await supabaseClient
         .from('deliveryorders')
