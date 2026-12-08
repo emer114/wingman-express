@@ -296,15 +296,15 @@ function escapeHtml(str) {
 function openCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
     
-    // I-close muna ang cart tray kung bukas ito
+    // I-close ang tray kung bukas ito
     document.getElementById('floatingTray').style.display = 'none';
     
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
     setTimeout(() => sidebarOverlay.classList.add('show'), 10);
     
-    // Itago ang cart button habang bukas ang sidebar
-    if (cartToggleBtn) cartToggleBtn.style.display = 'none';
+    // Gamitin ang class na 'hidden-cart' para itago ang button
+    if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
 }
 
 // --- Close Sidebar ---
@@ -313,8 +313,8 @@ function closeCustomerSidebar() {
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
     
-    // Ibalik ang cart button
-    if (cartToggleBtn) cartToggleBtn.style.display = 'flex';
+    // Siguraduhing bumalik ang button
+    if (cartToggleBtn) cartToggleBtn.classList.remove('hidden-cart');
     
     setTimeout(() => {
         if (!customerSidebar.classList.contains('open')) {
@@ -323,20 +323,14 @@ function closeCustomerSidebar() {
     }, 300);
 }
 
-// --- Cart Tray Logic ---
+// --- Tray Toggle ---
 if (cartToggleBtn) {
     cartToggleBtn.addEventListener('click', () => {
+        // HUWAG BUKSAN kung bukas ang sidebar
+        if (customerSidebar.classList.contains('open')) return;
+
         const tray = document.getElementById('floatingTray');
-        const isSidebarOpen = customerSidebar.classList.contains('open');
-
-        // Huwag buksan ang tray kung bukas ang sidebar
-        if (isSidebarOpen) return;
-
-        if (tray.style.display === 'none' || tray.style.display === '') {
-            tray.style.display = 'flex';
-        } else {
-            tray.style.display = 'none';
-        }
+        tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
     });
 }
 // Switch between Menu and History views
