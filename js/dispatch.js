@@ -65,8 +65,8 @@ async function loadOrders() {
     const orders = data || [];
 
     // 1. Render Active
-    const myOrder = orders.find(o => o.assignedriderid === currentStaff.staffid && o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
-    renderActive(myOrder);
+    const myOrders = orders.filter(o => o.assignedriderid === currentStaff.staffid && o.orderstatus !== 'Completed' && o.orderstatus !== 'Cancelled');
+renderActive(myOrders);
 
     // 2. Render Available (Status: Pending Delivery, assignedriderid IS NULL)
     const available = orders.filter(o => (o.orderstatus === 'Pending Delivery' || o.orderstatus === 'In Preparation' || o.orderstatus === 'Out for Delivery') && o.assignedriderid === null);
@@ -78,22 +78,22 @@ async function loadOrders() {
 }
 
 // --- Render Active Delivery (FIXED) ---
-function renderActive(order) {
+function renderActive(orders) {
     const container = document.getElementById('activeContainer');
-    if (!order) {
+    if (!orders || orders.length === 0) {
         container.innerHTML = '<p style="color:#888;">No active delivery right now.</p>';
         return;
     }
 
-    // Listahan ng pagkain (hindi na hiwalay)
-    let itemsHtml = '';
-    if (order.orderdetails) {
-        order.orderdetails.forEach(d => {
-            itemsHtml += `<li>${d.quantity}× ${d.products?.itemname || 'Item'}</li>`;
-        });
-    }
+    container.innerHTML = orders.map(order => {
+        let itemsHtml = '';
+        if (order.orderdetails) {
+            order.orderdetails.forEach(d => {
+                itemsHtml += `<li>${d.quantity}× ${d.products?.itemname || 'Item'}</li>`;
+            });
+        }
 
-    container.innerHTML = `
+        return `
         <div class="delivery-card">
             <div class="card-header">
                 <strong>Order #WX-${1000 + order.orderid}</strong>
@@ -101,14 +101,14 @@ function renderActive(order) {
             </div>
             <div class="info-row"><span class="info-label">Customer:</span> ${escapeHtml(order.customers?.fullname || 'Customer')}</div>
             <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(order.deliveryaddress)}</div>
-            <div class="info-row"><span class="info-label">Items:</span> <ul>${itemsHtml}</ul></div>
-            
+            <div class="info-row"><span class="info-label">Landmark:</span> ${escapeHtml(order.landmark || 'None')}</div>
+            <div class="info-row"><span class="info-label">Items:</span><ul>${itemsHtml}</ul></div>
             <div class="btn-group">
                 <button class="btn-dispatch btn-delivered" onclick="completeDelivery(${order.orderid})">Mark as Delivered</button>
                 <button class="btn-dispatch btn-failed" onclick="cancelDelivery(${order.orderid})">Cancel / Failed</button>
             </div>
-        </div>
-    `;
+        </div>`;
+    }).join('');
 }
 
 // --- Render Available Orders ---
