@@ -502,9 +502,14 @@ body {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    width: 70px;
-    height: 70px;
-    background-color: #e5a93b; /* Gold/Orange color */
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    max-width: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    padding: 0;
+    background-color: #e5a93b;
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -512,22 +517,31 @@ body {
     box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     cursor: pointer;
     z-index: 1001;
+    overflow: visible;
+}
+
+.floating-cart-container span {
+    font-size: 26px;   /* Ito ang kumokontrol sa laki ng 🛒 */
+    line-height: 1;
+    display: block;
 }
 
 .cart-badge {
     position: absolute;
-    top: 5px;
-    right: 5px;
+    top: -4px;
+    right: -4px;
     background: white;
     color: black;
     border-radius: 50%;
-    width: 25px;
-    height: 25px;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
 /* Floating List Card */
@@ -561,4 +575,10 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+button.floating-cart-container {
+    border: none;
+    outline: none;
+    font-family: inherit;
 }
