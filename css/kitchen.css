@@ -440,3 +440,50 @@ main { flex: 1; min-height: 0; display: flex; }
         padding: 15px !important;
     }
 }
+
+/* Kitchen Logout mobile fix */
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: #d9534f;
+    color: #fff !important;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none !important;
+    margin-left: auto;
+}
+
+.logout-link:hover {
+    background: #c9302c;
+}
+
+@media (max-width: 768px) {
+    .app-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .brand-container {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+
+    .logout-link {
+        width: 100% !important;
+        margin-left: 0 !important;
+        justify-content: center !important;
+        font-size: 16px !important;
+        padding: 14px !important;
+    }
+
+    #clock {
+        width: 100%;
+        text-align: center;
+        order: 3;
+    }
+}

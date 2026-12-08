@@ -57,10 +57,41 @@ body {
     font-size: 13px;
 }
 
+/* Logout button mobile fix */
 .logout-link {
-    color: #d9534f;
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: #e5a93b;
+    color: #fff !important;
+    border-radius: 8px;
     font-weight: bold;
+    font-size: 14px;
+    text-decoration: none !important;
+    margin-left: auto; /* Isulod sa kanan ng header */
+}
+
+.logout-link:hover {
+    background: #d49a32;
+}
+
+@media (max-width: 768px) {
+    .user-panel {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100%;
+    }
+
+    .logout-link {
+        width: 100% !important;
+        justify-content: center !important;
+        margin-left: 0 !important;
+        font-size: 16px !important;
+        padding: 14px !important;
+    }
 }
 
 /* 3-Column Layout */

@@ -167,3 +167,38 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+/* Dispatch Logout mobile fix */
+.nav-link[style*="color: #ff6b6b"] {
+    background: #ff6b6b !important;
+    color: white !important;
+    display: block !important;
+    padding: 12px !important;
+    border-radius: 8px !important;
+    margin-top: 10px !important;
+    text-align: center !important;
+}
+
+.nav-link[style*="color: #ff6b6b"]:hover {
+    background: #e24b4b !important;
+}
+
+@media (max-width: 768px) {
+    .dispatch-sidebar.open {
+        left: 0 !important;
+        width: 100% !important;
+    }
+
+    .dispatch-sidebar .nav-link {
+        width: 100% !important;
+        text-align: left !important;
+        padding: 14px 16px !important;
+        font-size: 15px !important;
+    }
+
+    .nav-link[style*="color: #ff6b6b"] {
+        width: 100% !important;
+        text-align: center !important;
+        margin-top: 15px !important;
+    }
+}
