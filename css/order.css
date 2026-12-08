@@ -438,54 +438,62 @@ body {
     font-weight: bold;
     cursor: pointer;
 }
-
-/* --- MOBILE RESPONSIVENESS FOR ORDER PAGE --- */
+/* --- MOBILE RESPONSIVENESS FIX --- */
 @media (max-width: 768px) {
     body {
-        height: auto;
-        overflow: auto; /* Payagan ang scrolling sa buong page */
+        height: auto !important;
+        overflow: auto !important;
     }
 
+    /* I-stack ang categories at menu pababa */
     .main-layout {
-        flex-direction: row; /* I-stack ang columns pababa */
-        overflow: hidden;
+        flex-direction: column !important;
+        display: block !important; /* Iniiwasan natin ang side-by-side */
     }
 
+    /* Gawing pahalang (horizontal scroll) ang category sidebar sa taas */
     .category-sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid #e0e0e0;
-        flex-direction: row; /* Gawing pahalang ang categories */
-        overflow-x: auto; /* Payagan ang side scroll sa categories */
-        white-space: nowrap;
-        padding: 10px;
+        width: 100% !important;
+        height: auto !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        padding: 10px !important;
+        border-right: none !important;
+        border-bottom: 1px solid #eee !important;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: white;
     }
 
     .category-sidebar h3 {
-        display: none; /* Itago ang 'Categories' title sa mobile para makatipid sa space */
+        display: none !important; /* Itago ang title sa mobile */
     }
 
     .cat-nav-btn {
-        display: inline-block;
-        margin-right: 5px;
+        display: inline-block !important;
+        margin-right: 10px !important;
+        padding: 8px 15px !important;
+        font-size: 12px !important;
     }
 
+    /* LUMAPAD NA ANG MENU AREA DITO */
     .catalog-section {
-        padding: 15px;
+        padding: 15px !important;
+        width: 100% !important;
     }
 
     .product-grid {
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); /* Mas maliit na cards sa mobile */
-        gap: 10px;
+        grid-template-columns: repeat(2, 1fr) !important; /* 2 columns lang sa mobile */
+        gap: 12px !important;
     }
 
+    /* I-hide ang static tray (just in case may natira) */
     .tray-sidebar {
-        width: 100%;
-        border-left: none;
-        border-top: 2px solid #e5a93b;
-        height: auto;
-        max-height: 50; /* Limitahan ang taas ng cart sa mobile */
+        display: none !important;
     }
+}
 
     .tray-header {
         padding: 10px 15px;
@@ -495,7 +503,6 @@ body {
         width: 95%; /* Gawing malapad ang checkout modal sa mobile */
         padding: 20px;
     }
-}
 
 /* Floating Circle Button */
 .floating-cart-container {
