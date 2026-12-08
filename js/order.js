@@ -276,3 +276,11 @@ async function loadCustomerOrders() {
         `;
     }).join('');
 }
+
+// Toggle Cart Logic
+const floatingCartBtn = document.getElementById('floatingCartBtn');
+const traySidebar = document.getElementById('traySidebar');
+
+floatingCartBtn.addEventListener('click', () => {
+    traySidebar.style.display = (traySidebar.style.display === 'none') ? 'flex' : 'none';
+});

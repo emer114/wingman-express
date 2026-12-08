@@ -40,12 +40,8 @@ function switchAdminView(viewName) {
     }
     adminSidebar.classList.remove('open');
 
-    // FORCE LOAD NG DATA PER VIEW
     if (viewName === 'dashboard') loadDashboardStats();
-    if (viewName === 'menu') {
-        console.log("Loading admin menu..."); // Pwede mong makita sa F12 Console kung gumagana
-        loadAdminMenu();
-    }
+    if (viewName === 'menu') loadAdminMenu();    
     if (viewName === 'orders') loadAdminOrders();
 }
 
@@ -187,19 +183,4 @@ async function loadAdminOrders() {
             <td>${new Date(o.orderdate).toLocaleString()}</td>
         </tr>
     `).join('');
-}
-
-async function loadAdminMenu() {
-    console.log("Fetching products from Supabase...");
-    const { data, error } = await supabaseClient.from('products').select('*').order('itemname');
-    
-    if (error) {
-        console.error('Supabase error:', error);
-        alert('Error loading menu: ' + error.message);
-        return;
-    }
-    
-    console.log("Products received:", data);
-    allProducts = data || [];
-    renderMenuBody(allProducts);
 }
