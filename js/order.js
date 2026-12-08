@@ -33,7 +33,8 @@ const cartToggleBtn = document.getElementById('cartToggle');
 // --- Init ---
 document.addEventListener('DOMContentLoaded', async () => {
     if (!currentUser) { window.location.href = 'index.html'; return; }
-    document.getElementById('userDisplay').textContent = currentUser.fullname;
+    const userNameEl = document.getElementById('sidebarUserName');
+if (userNameEl) userNameEl.textContent = currentUser.fullname;
     
     await loadProducts();
     renderCategories();
