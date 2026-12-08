@@ -289,8 +289,12 @@ if (cartToggleBtn) {
 if (cartToggleBtn) {
     cartToggleBtn.addEventListener('click', () => {
         const tray = document.getElementById('floatingTray');
+
         if (tray) {
-            tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
+            tray.style.display =
+                (tray.style.display === 'none' || tray.style.display === '')
+                    ? 'flex'
+                    : 'none';
         }
     });
 }
