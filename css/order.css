@@ -612,3 +612,39 @@ body {
     font-size: 12px !important;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2) !important;
 }
+
+.my-cart-btn {
+    position: fixed !important;
+    bottom: 25px !important;
+    right: 25px !important;
+    width: 60px !important;
+    height: 60px !important;
+    background-color: #e5a93b !important;
+    color: #000000 !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-size: 26px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
+    cursor: pointer !important;
+    z-index: 99999 !important;
+    border: none !important;
+}
+
+.my-badge {
+    position: absolute !important;
+    top: -5px !important;
+    right: -5px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-radius: 50% !important;
+    width: 24px !important;
+    height: 24px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-weight: bold !important;
+    font-size: 12px !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3) !important;
+}
