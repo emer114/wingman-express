@@ -688,69 +688,102 @@ body {
 }
 
 /* --- Right Sliding Sidebar for Customer --- */
+/* --- Improved Right Sidebar (Rider Style) --- */
+.hamburger-btn {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #333;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+}
+
 .customer-sidebar {
     position: fixed;
     top: 0;
-    right: -300px; /* Nakatago sa kanan */
+    right: -300px; /* Hidden */
     width: 280px;
     height: 100vh;
-    background-color: #ffffff;
-    box-shadow: -5px 0 15px rgba(0,0,0,0.1);
-    z-index: 2000;
+    background: #ffffff;
+    z-index: 99999; /* Super high priority */
+    box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+    transition: right 0.3s ease;
     display: flex;
     flex-direction: column;
-    padding: 20px;
-    transition: right 0.3s ease-in-out;
 }
 
 .customer-sidebar.open {
-    right: 0; /* Lumalabas galing kanan */
+    right: 0;
 }
 
-.sidebar-header {
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto; /* Scrollable inside */
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 15px;
-    margin-bottom: 15px;
-}
-
-.sidebar-header h3 {
-    margin: 0;
-    font-size: 18px;
-    color: #e5a93b;
-}
-
-.sidebar-user-info {
-    font-size: 13px;
-    color: #666;
-    margin-bottom: 20px;
-    background: #f9f9f9;
-    padding: 10px;
-    border-radius: 8px;
+    flex-direction: column;
+    padding-top: 20px;
 }
 
 .sidebar-nav {
+    padding: 0 10px;
+}
+
+.nav-item {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.sidebar-link {
-    padding: 12px 15px;
-    color: #333;
-    text-decoration: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
+    align-items: center;
+    padding: 15px 20px;
+    margin-bottom: 5px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: background 0.2s;
+    font-weight: 600;
+    color: #444;
+    transition: all 0.2s;
+    position: relative;
 }
 
-.sidebar-link:hover, .sidebar-link.active {
-    background-color: #fcf8f0;
-    color: #e5a93b;
+/* Highlight (Grey) for active state */
+.nav-item:hover {
+    background: #f0f0f0;
+}
+
+.nav-item.active {
+    background: #e0e0e0; /* Grey highlight */
+    color: #000;
+}
+
+.nav-icon {
+    margin-right: 15px;
+    font-size: 18px;
+}
+
+/* Red Notification Badge inside sidebar */
+.sidebar-badge {
+    position: absolute;
+    right: 20px;
+    background: #ff4757;
+    color: white;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: bold;
+    min-width: 20px;
+    text-align: center;
+}
+
+.sidebar-footer {
+    padding: 30px 20px;
+    border-top: 1px solid #eee;
+}
+
+/* Plain Red Logout Text */
+.logout-text {
+    color: #ff4757 !important;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    display: block;
 }
 
 .sidebar-overlay {
@@ -760,5 +793,6 @@ body {
     width: 100vw;
     height: 100vh;
     background: rgba(0,0,0,0.4);
-    z-index: 1500;
+    z-index: 99998;
+    display: none;
 }

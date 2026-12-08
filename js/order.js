@@ -382,3 +382,66 @@ async function loadCustomerHistoryView() {
         `;
     }).join('');
 }
+
+// --- Updated Sidebar Logic ---
+function toggleCustomerSidebar(show) {
+    const sidebar = document.getElementById('customerSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const cartBtn = document.getElementById('cartToggle'); // Floating Cart Button
+
+    if (show) {
+        sidebar.classList.add('open');
+        overlay.style.display = 'block';
+        if (cartBtn) cartBtn.style.display = 'none'; // Tago ang cart button
+    } else {
+        sidebar.classList.remove('open');
+        overlay.style.display = 'none';
+        if (cartBtn) cartBtn.style.display = 'flex'; // Balik ang cart button
+    }
+}
+
+// Event Listeners for Open/Close
+document.getElementById('menuToggleBtn').addEventListener('click', () => toggleCustomerSidebar(true));
+document.getElementById('sidebarOverlay').addEventListener('click', () => toggleCustomerSidebar(false));
+
+function switchCustomerView(viewType) {
+    toggleCustomerSidebar(false); // Close sidebar after click
+    const mainLayout = document.querySelector('.main-layout');
+    const historySection = document.getElementById('historySection');
+
+    // Update Highlights
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    
+    if (viewType === 'menu') {
+        document.getElementById('navMenu').classList.add('active');
+        mainLayout.style.display = 'flex';
+        historySection.style.display = 'none';
+    } else if (viewType === 'history') {
+        document.getElementById('navHistory').classList.add('active');
+        mainLayout.style.display = 'none';
+        historySection.style.display = 'block';
+        loadCustomerHistoryView();
+    }
+}
+
+// I-update ang Notification Badge sa Sidebar (Gawin mo ito sa loob ng loadCustomerHistoryView o loadCustomerOrders)
+async function updateSidebarNotifCount() {
+    const { data } = await supabaseClient
+        .from('deliveryorders')
+        .select('orderid')
+        .eq('customerid', currentUser.customerid)
+        .neq('orderstatus', 'Completed')
+        .neq('orderstatus', 'Cancelled');
+
+    const badge = document.getElementById('sidebarNotifBadge');
+    if (data && data.length > 0) {
+        badge.textContent = data.length;
+        badge.style.display = 'block';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// Tawagin ito sa Init
+updateSidebarNotifCount();
+setInterval(updateSidebarNotifCount, 10000); // Auto update every 10s

@@ -10,44 +10,39 @@
 
 <body>
 
-    <!-- Header -->
+    <!-- HEADER -->
     <header class="app-header">
         <div class="brand-container">
-            <img src="image/wingman-express-symbol-dark.png" alt="Wingman Express" class="app-logo"
+            <img src="image/wingman-express-symbol-dark.png" alt="Logo" class="app-logo"
                 onerror="this.style.display='none'">
             <div class="app-title">Wingman Express<small>Delivery Ordering System</small></div>
         </div>
-        <div class="user-panel" style="display: flex; align-items: center; gap: 15px;">
-            <span id="userDisplay">Customer Portal</span>
-
-            <!-- Hamburger Menu Button para sa kanan -->
-            <button id="menuToggleBtn"
-                style="background: none; border: none; font-size: 24px; cursor: pointer; color: #333;"
-                title="Menu">☰</button>
-        </div>
-        <span id="userDisplay">Customer Portal</span>
-
-        <!-- Notification Bell Icon Container -->
-        <div class="notif-wrapper" style="position: relative; cursor: pointer;" onclick="toggleNotifDropdown()">
-            <span style="font-size: 20px;">🔔</span>
-            <span id="notifBadge"
-                style="position: absolute; top: -5px; right: -8px; background: #ff4757; color: white; font-size: 10px; padding: 2px 5px; border-radius: 50%; display: none;">0</span>
-
-            <!-- Dropdown Box -->
-            <div id="notifDropdown"
-                style="display: none; position: absolute; right: 0; top: 35px; width: 300px; background: white; color: #333; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 8px; padding: 10px; z-index: 1000; max-height: 400px; overflow-y: auto;">
-                <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #eee; padding-bottom: 5px;">Order Notifications
-                    & Status</h4>
-                <div id="notifContent">
-                    <p style="font-size: 13px; color: #777; text-align: center;">No notifications</p>
-                </div>
-            </div>
-        </div>
-
-        <a href="index.html" class="logout-link">Logout</a>
+        <div class="user-panel">
+            <span id="userDisplay" style="font-weight: 600; color: #555;">Customer</span>
+            <button id="menuToggleBtn" class="hamburger-btn">☰</button>
         </div>
     </header>
 
+    <!-- 2. BAGONG RIGHT SLIDER (Scrollable & Rider-style) -->
+    <aside class="customer-sidebar" id="customerSidebar">
+        <div class="sidebar-content">
+            <nav class="sidebar-nav">
+                <div class="nav-item active" id="navMenu" onclick="switchCustomerView('menu')">
+                    <span class="nav-icon">🍽️</span> Browse Menu
+                </div>
+                <div class="nav-item" id="navHistory" onclick="switchCustomerView('history')">
+                    <span class="nav-icon">🔔</span> Notifications
+                    <span id="sidebarNotifBadge" class="sidebar-badge" style="display: none;">0</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="logout-text">Logout Account</a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <!-- Main 3-Column Kiosk Layout -->
     <div class="main-layout">
         <!-- History View -->
