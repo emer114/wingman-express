@@ -24,6 +24,12 @@ const checkoutModal = document.getElementById('checkoutModal');
 const cancelCheckout = document.getElementById('cancelCheckout');
 const confirmCheckout = document.getElementById('confirmCheckout');
 
+// --- Right Sidebar & View Switching Elements ---
+const menuToggleBtn = document.getElementById('menuToggleBtn');
+const customerSidebar = document.getElementById('customerSidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+const cartToggleBtn = document.getElementById('cartToggle');
+
 // --- Init ---
 document.addEventListener('DOMContentLoaded', async () => {
     if (!currentUser) { window.location.href = 'index.html'; return; }
@@ -34,6 +40,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderProducts();
     renderCart();
     loadCustomerOrders();
+    updateSidebarNotifCount();
+    setInterval(updateSidebarNotifCount, 10000);
 });
 
 async function loadProducts() {
@@ -111,7 +119,6 @@ function renderCart() {
     cartItemsEl.innerHTML = '';
     const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
     
-    // Update both badges (floating button and tray header)
     if (cartCountBadge) cartCountBadge.textContent = totalItems;
     if (trayItemCount) trayItemCount.textContent = totalItems;
 
@@ -253,7 +260,7 @@ async function loadCustomerOrders() {
 
             return `
                 <div style="border-bottom: 1px solid #f1f1f1; padding: 8px 0; font-size: 13px;">
-                    <div style="display: flex; justify-content: space-width; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
                         <strong>Order #${o.orderid}</strong>
                         <span style="background: ${statusColor}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${o.orderstatus}</span>
                     </div>
@@ -268,7 +275,6 @@ async function loadCustomerOrders() {
 }
 
 // Toggle floating tray list visibility
-const cartToggleBtn = document.getElementById('cartToggle');
 if (cartToggleBtn) {
     cartToggleBtn.addEventListener('click', () => {
         const tray = document.getElementById('floatingTray');
@@ -285,37 +291,20 @@ function escapeHtml(str) {
     return div.innerHTML; 
 }
 
-// --- Right Sidebar & View Switching Logic ---
-// --- Smooth Rider-Style Sidebar & Cart Control ---
-const menuToggleBtn = document.getElementById('menuToggleBtn');
-const customerSidebar = document.getElementById('customerSidebar');
-const sidebarOverlay = document.getElementById('sidebarOverlay');
-const cartToggleBtn = document.getElementById('cartToggle');
+// --- RIGHT SIDEBAR & VIEW SWITCHING LOGIC (SINGLE DEFINITION) ---
 
-if (menuToggleBtn) {
-    menuToggleBtn.addEventListener('click', () => {
-        const isOpen = customerSidebar.classList.contains('open');
-        if (isOpen) {
-            closeCustomerSidebar();
-        } else {
-            openCustomerSidebar();
-        }
-    });
-}
-
-if (sidebarOverlay) {
-    sidebarOverlay.addEventListener('click', closeCustomerSidebar);
-}
-
+// Open sidebar
 function openCustomerSidebar() {
+    if (!customerSidebar || !sidebarOverlay || !cartToggleBtn) return;
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
     setTimeout(() => sidebarOverlay.classList.add('show'), 10);
-    // Itago ang cart button para hindi masapawan
-    if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
+    cartToggleBtn.classList.add('hidden-cart');
 }
 
+// Close sidebar
 function closeCustomerSidebar() {
+    if (!customerSidebar || !sidebarOverlay) return;
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
     setTimeout(() => {
@@ -324,38 +313,36 @@ function closeCustomerSidebar() {
         }
     }, 300);
     
-    // Ibalik ang cart button LUNAS KUNG nasa Menu view ka lang
     const menuView = document.getElementById('menuViewSection');
     if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
         cartToggleBtn.classList.remove('hidden-cart');
     }
 }
 
+// Switch between Menu and History views
 function switchCustomerView(viewType) {
     closeCustomerSidebar();
     
     const menuView = document.getElementById('menuViewSection');
     const historySection = document.getElementById('historySection');
 
-    // Alisin ang active highlight sa lahat
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 
     if (viewType === 'menu') {
         document.getElementById('navMenu').classList.add('active');
         if (menuView) menuView.style.setProperty('display', 'flex', 'important');
         if (historySection) historySection.style.setProperty('display', 'none', 'important');
-        // Ipakita ang cart button dahil nasa menu ka
         if (cartToggleBtn) cartToggleBtn.classList.remove('hidden-cart');
     } else if (viewType === 'history') {
         document.getElementById('navHistory').classList.add('active');
-        if (menuView) menuView.style.setProperty('display', 'none', 'important'); // Itago ang menu nang tuluyan
+        if (menuView) menuView.style.setProperty('display', 'none', 'important');
         if (historySection) historySection.style.setProperty('display', 'block', 'important');
-        // ITAGO ang cart button dahil nasa Notifications/History ka
         if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
         loadCustomerHistoryView();
     }
 }
 
+// Load History View Content
 async function loadCustomerHistoryView() {
     const container = document.getElementById('customerHistoryContainer');
     if (!container) return;
@@ -411,66 +398,7 @@ async function loadCustomerHistoryView() {
     }).join('');
 }
 
-// --- Updated Sidebar Logic ---
-function toggleCustomerSidebar(show) {
-    const sidebar = document.getElementById('customerSidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const cartBtn = document.getElementById('cartToggle'); // Floating Cart Button
-
-    if (show) {
-        sidebar.classList.add('open');
-        overlay.style.display = 'block';
-        if (cartBtn) cartBtn.style.display = 'none'; // Tago ang cart button
-    } else {
-        sidebar.classList.remove('open');
-        overlay.style.display = 'none';
-        if (cartBtn) cartBtn.style.display = 'flex'; // Balik ang cart button
-    }
-}
-
-// Event Listeners for Open/Close
-document.getElementById('menuToggleBtn').addEventListener('click', () => toggleCustomerSidebar(true));
-document.getElementById('sidebarOverlay').addEventListener('click', () => toggleCustomerSidebar(false));
-
-function switchCustomerView(viewType) {
-    toggleCustomerSidebar(false); // Isara ang slider pagka-click
-    
-    const menuView = document.getElementById('menuViewSection');
-    const historySection = document.getElementById('historySection');
-
-    // Remove active highlight sa sidebar items
-    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-
-    if (viewType === 'menu') {
-        document.getElementById('navMenu').classList.add('active');
-        menuView.style.display = 'flex'; // Ipakita Menu
-        historySection.style.display = 'none'; // Itago Notifications
-    } else if (viewType === 'history') {
-        document.getElementById('navHistory').classList.add('active');
-        menuView.style.display = 'none'; // ITAGO ANG MENU (IMPORTANT!)
-        historySection.style.display = 'block'; // Ipakita Notifications
-        loadCustomerHistoryView();
-    }
-}
-
-// Function para itago ang Cart Button kapag bukas ang slider
-function toggleCustomerSidebar(show) {
-    const sidebar = document.getElementById('customerSidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const cartBtn = document.getElementById('cartToggle');
-
-    if (show) {
-        sidebar.classList.add('open');
-        overlay.style.display = 'block';
-        if (cartBtn) cartBtn.style.display = 'none'; // Itago ang floating cart
-    } else {
-        sidebar.classList.remove('open');
-        overlay.style.display = 'none';
-        if (cartBtn) cartBtn.style.display = 'flex'; // Ipakita ulit ang floating cart
-    }
-}
-
-// I-update ang Notification Badge sa Sidebar (Gawin mo ito sa loob ng loadCustomerHistoryView o loadCustomerOrders)
+// Sidebar Notification Badge (Red Facebook-style count)
 async function updateSidebarNotifCount() {
     const { data } = await supabaseClient
         .from('deliveryorders')
@@ -480,14 +408,28 @@ async function updateSidebarNotifCount() {
         .neq('orderstatus', 'Cancelled');
 
     const badge = document.getElementById('sidebarNotifBadge');
-    if (data && data.length > 0) {
-        badge.textContent = data.length;
-        badge.style.display = 'block';
-    } else {
-        badge.style.display = 'none';
+    if (badge) {
+        if (data && data.length > 0) {
+            badge.textContent = data.length;
+            badge.style.display = 'block';
+        } else {
+            badge.style.display = 'none';
+        }
     }
 }
 
-// Tawagin ito sa Init
-updateSidebarNotifCount();
-setInterval(updateSidebarNotifCount, 10000); // Auto update every 10s
+// Event Listeners (SET ONCE ONLY)
+if (menuToggleBtn) {
+    menuToggleBtn.addEventListener('click', () => {
+        const isOpen = customerSidebar.classList.contains('open');
+        if (isOpen) {
+            closeCustomerSidebar();
+        } else {
+            openCustomerSidebar();
+        }
+    });
+}
+
+if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeCustomerSidebar);
+}
