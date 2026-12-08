@@ -45,16 +45,14 @@ body {
     color: #e5a93b;
 }
 
-/* Collapsible Sidebar (Hidden by default) */
 
-
+/* Collapsible Sidebar - Scrollable */
 .dispatch-sidebar {
     position: fixed;
     top: 55px;
-    left: -260px;
+    left: -280px;
     width: 260px;
-
-    height: 100vh !important; 
+    height: calc(100vh - 55px) !important;
     background-color: #1a1a1a;
     color: white;
     padding: 20px;
@@ -64,16 +62,20 @@ body {
     transition: left 0.3s ease;
     z-index: 99;
     box-shadow: 4px 0 15px rgba(0,0,0,0.2);
-
+    
+    /* ITO ANG SUSING MAGPAPAGAWA NG SCROLLING */
     overflow-y: auto !important; 
-    padding-bottom: 80px !important; /* Dagdag padding sa baba para hindi ma-cut */
+    -webkit-overflow-scrolling: touch; /* Smooth scroll sa iOS/Android */
 }
 
-/* Class added via JS to slide the sidebar in */
 .dispatch-sidebar.open {
     left: 0 !important;
 }
 
+/* Siguraduhing may sapat na space sa ilalim para sa logout */
+.dispatch-sidebar .nav-link:last-child {
+    margin-bottom: 40px !important;
+}
 .sidebar-rider-info {
     color: #888;
     font-size: 13px;

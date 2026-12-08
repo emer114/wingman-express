@@ -15,23 +15,24 @@
         <div></div>
     </header>
 
-    <!-- Sidebar (Hidden by default, slides in when 3 dots clicked) -->
-            <aside class="dispatch-sidebar" id="dispatchSidebar">
-            <div class="sidebar-rider-info">
-                Logged in as: <strong id="riderName">Rider</strong>
-            </div>
-            
-            <nav>
-                <div class="nav-link active" onclick="switchView('active')">📍 Active Delivery</div>
-                <div class="nav-link" onclick="switchView('available')">📦 Available Orders</div>
-                <div class="nav-link" onclick="switchView('history')">📜 Delivery History</div>
-            </nav>
 
-            <!-- I-force natin ito sa baba -->
-            <div style="margin-top: auto; padding-top: 50px;">
-                <a href="index.html" class="nav-link" style="color: #ff6b6b !important; display: block;">🚪 Logout</a>
-            </div>
-        </aside>
+    <!-- Sidebar (Scrollable) -->
+            <aside class="dispatch-sidebar" id="dispatchSidebar">
+                <div class="sidebar-rider-info">
+                    Logged in as: <strong id="riderName">Rider</strong>
+                </div>
+                
+                <nav style="display: flex; flex-direction: column; gap: 8px;">
+                    <div class="nav-link active" onclick="switchView('active')">📍 Active Delivery</div>
+                    <div class="nav-link" onclick="switchView('available')">📦 Available Orders</div>
+                    <div class="nav-link" onclick="switchView('history')">📜 Delivery History</div>
+                    
+                    <!-- Logout ay kasama na sa scrollable list para sure na makikita -->
+                    <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px;">
+                        <a href="index.html" class="nav-link" style="color: #ff6b6b !important; text-decoration: none;">🚪 Logout</a>
+                    </div>
+                </nav>
+            </aside>
 
     <!-- Main Content View -->
     <main class="dispatch-main" id="mainContent">
