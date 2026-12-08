@@ -48,9 +48,9 @@ body {
 /* Collapsible Sidebar (Hidden by default) */
 .dispatch-sidebar {
     position: fixed;
-    top: 55px; /* Below header */
-    left: -260px; /* Hidden off-screen */
-    width: 250px;
+    top: 55px;
+    left: -260px;
+    width: 260px;
     height: calc(100vh - 55px);
     background-color: #1a1a1a;
     color: white;
@@ -61,11 +61,13 @@ body {
     transition: left 0.3s ease;
     z-index: 99;
     box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+    overflow-y: auto !important;
 }
+
 
 /* Class added via JS to slide the sidebar in */
 .dispatch-sidebar.open {
-    left: 0;
+    left: 0 !important;
 }
 
 .sidebar-rider-info {
@@ -173,29 +175,36 @@ body {
 .dispatch-sidebar a.nav-link[style*="color: #ff6b6b"] {
     background: transparent !important;
     color: #ff6b6b !important;
-    padding: 12px 15px !important;
-    border-radius: 8px !important;
-    margin-top: 10px !important;
+    padding: 12px 0 !important;
+    border-radius: 0 !important;
+    margin-top: 15px !important;
     text-align: left !important;
-    font-weight: 600 !important;
+    font-weight: bold !important;
+    font-size: 15px !important;
     display: block !important;
     text-decoration: none !important;
+    border-bottom: none !important;
 }
 
 .dispatch-sidebar a.nav-link[style*="color: #ff6b6b"]:hover {
     background-color: #333 !important;
 }
 
+/* --- MOBILE --- */
 @media (max-width: 768px) {
     .dispatch-sidebar.open {
-        left: 0 !important;
-        width: 100% !important; /* Full screen menu sa mobile para madali i-tap */
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
     .dispatch-sidebar .nav-link {
         width: 100% !important;
         text-align: left !important;
-        padding: 16px !important;
+        padding: 16px 12px !important;
         font-size: 16px !important;
+    }
+
+    .sidebar-rider-info {
+        font-size: 14px !important;
     }
 }
