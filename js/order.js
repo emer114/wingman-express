@@ -291,13 +291,14 @@ function escapeHtml(str) {
 
 // --- RIGHT SIDEBAR & VIEW SWITCHING LOGIC (SINGLE DEFINITION) ---
 
+
 // Open sidebar
 function openCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay || !cartToggleBtn) return;
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
     setTimeout(() => sidebarOverlay.classList.add('show'), 10);
-    cartToggleBtn.classList.add('hidden-cart');
+    // BURAHIN MO ITO: cartToggleBtn.classList.add('hidden-cart'); 
 }
 
 // Close sidebar
