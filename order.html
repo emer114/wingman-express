@@ -10,15 +10,18 @@
 
 <body>
 
-    <!-- 1. HEADER (Malinis na version) -->
-    <header class="app-header">
-        <div class="brand-container">
-            <img src="image/wingman-express-symbol-dark.png" alt="Logo" class="app-logo" onerror="this.style.display='none'">
-            <div class="app-title">Wingman Express<small>Delivery Ordering System</small></div>
+
+       <!-- HEADER -->
+    <header class="app-header" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-bottom: 2px solid #e5a93b; position: relative;">
+        <div class="brand-container" style="display: flex; align-items: center; gap: 8px;">
+            <img src="image/wingman-express-symbol-dark.png" alt="Logo" class="app-logo" style="height: 32px;" onerror="this.style.display='none'">
+            <div class="app-title" style="font-size: 15px; font-weight: bold; color: #e5a93b;">Wingman Express<small style="display: block; font-size: 9px; color: #888; font-weight: normal;">Delivery Ordering System</small></div>
         </div>
-        <div class="user-panel">
-            <span id="userDisplay" style="font-weight: 600; color: #555;">Customer</span>
-            <button id="menuToggleBtn" class="hamburger-btn">☰</button>
+        
+        <div class="user-panel" style="display: flex; align-items: center; gap: 10px;">
+            <span id="userDisplay" style="font-size: 12px; font-weight: 600; color: #444; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Customer</span>
+            <!-- Malinis na Hamburger Button (Walang pangit na box border) -->
+            <button id="menuToggleBtn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #333; padding: 4px; display: flex; align-items: center; justify-content: center;">☰</button>
         </div>
     </header>
 
@@ -119,4 +122,4 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/order.js"></script>
 </body>
-</html>
+</html>     

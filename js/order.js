@@ -286,48 +286,72 @@ function escapeHtml(str) {
 }
 
 // --- Right Sidebar & View Switching Logic ---
+// --- Smooth Rider-Style Sidebar & Cart Control ---
 const menuToggleBtn = document.getElementById('menuToggleBtn');
 const customerSidebar = document.getElementById('customerSidebar');
-const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
 const sidebarOverlay = document.getElementById('sidebarOverlay');
+const cartToggleBtn = document.getElementById('cartToggle');
 
 if (menuToggleBtn) {
     menuToggleBtn.addEventListener('click', () => {
-        customerSidebar.classList.add('open');
-        if (sidebarOverlay) sidebarOverlay.style.display = 'block';
+        const isOpen = customerSidebar.classList.contains('open');
+        if (isOpen) {
+            closeCustomerSidebar();
+        } else {
+            openCustomerSidebar();
+        }
     });
-}
-
-if (sidebarCloseBtn) {
-    sidebarCloseBtn.addEventListener('click', closeCustomerSidebar);
 }
 
 if (sidebarOverlay) {
     sidebarOverlay.addEventListener('click', closeCustomerSidebar);
 }
 
+function openCustomerSidebar() {
+    customerSidebar.classList.add('open');
+    sidebarOverlay.style.display = 'block';
+    setTimeout(() => sidebarOverlay.classList.add('show'), 10);
+    // Itago ang cart button para hindi masapawan
+    if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
+}
+
 function closeCustomerSidebar() {
     customerSidebar.classList.remove('open');
-    if (sidebarOverlay) sidebarOverlay.style.display = 'none';
+    sidebarOverlay.classList.remove('show');
+    setTimeout(() => {
+        if (!customerSidebar.classList.contains('open')) {
+            sidebarOverlay.style.display = 'none';
+        }
+    }, 300);
+    
+    // Ibalik ang cart button LUNAS KUNG nasa Menu view ka lang
+    const menuView = document.getElementById('menuViewSection');
+    if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
+        cartToggleBtn.classList.remove('hidden-cart');
+    }
 }
 
 function switchCustomerView(viewType) {
-    toggleCustomerSidebar(false); // Isara ang sidebar
+    closeCustomerSidebar();
     
-    const mainLayout = document.querySelector('.main-layout'); // Ito yung Menu view
-    const historySection = document.getElementById('historySection'); // Ito yung Notifications view
+    const menuView = document.getElementById('menuViewSection');
+    const historySection = document.getElementById('historySection');
 
     // Alisin ang active highlight sa lahat
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 
     if (viewType === 'menu') {
         document.getElementById('navMenu').classList.add('active');
-        mainLayout.style.setProperty('display', 'flex', 'important'); // Ipakita Menu
-        historySection.style.setProperty('display', 'none', 'important'); // Itago Notifications
+        if (menuView) menuView.style.setProperty('display', 'flex', 'important');
+        if (historySection) historySection.style.setProperty('display', 'none', 'important');
+        // Ipakita ang cart button dahil nasa menu ka
+        if (cartToggleBtn) cartToggleBtn.classList.remove('hidden-cart');
     } else if (viewType === 'history') {
         document.getElementById('navHistory').classList.add('active');
-        mainLayout.style.setProperty('display', 'none', 'important'); // Itago Menu (Very important!)
-        historySection.style.setProperty('display', 'block', 'important'); // Ipakita Notifications
+        if (menuView) menuView.style.setProperty('display', 'none', 'important'); // Itago ang menu nang tuluyan
+        if (historySection) historySection.style.setProperty('display', 'block', 'important');
+        // ITAGO ang cart button dahil nasa Notifications/History ka
+        if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
         loadCustomerHistoryView();
     }
 }
