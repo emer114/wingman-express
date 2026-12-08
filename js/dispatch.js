@@ -80,7 +80,11 @@ async function loadOrders() {
 // --- Render Active Delivery ---
 function renderActive(order) {
     const container = document.getElementById('activeContainer');
-    if (!order) {
+    
+    // Debug: tignan natin ano ang laman ng 'order'
+    console.log("Order Data in renderActive:", order);
+
+    if (!order || !order.orderid) {
         container.innerHTML = '<p style="color:#888;">No active delivery right now.</p>';
         return;
     }
@@ -89,15 +93,14 @@ function renderActive(order) {
         <div class="delivery-card">
             <div class="card-header">
                 <strong>Order #${order.orderid}</strong>
-                <span class="info-label" style="text-align:right;">₱${Number(order.totalamount).toFixed(2)}</span>
+                <span class="info-label">₱${Number(order.totalamount || 0).toFixed(2)}</span>
             </div>
-            <div class="info-row"><span class="info-label">Customer:</span> ${escapeHtml(order.ordernote || 'Customer')}</div>
-            <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(order.deliveryaddress)}</div>
+            <div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(order.deliveryaddress || '')}</div>
             <div class="info-row"><span class="info-label">Landmark:</span> ${escapeHtml(order.landmark || 'None')}</div>
             
             <div class="btn-group">
-                <button class="btn-dispatch btn-delivered" onclick="completeDelivery(${order.orderid})">Mark as Delivered</button>
-                <button class="btn-dispatch btn-failed" onclick="cancelDelivery(${order.orderid})">Cancel / Failed</button>
+                <button class="btn-dispatch btn-delivered" onclick="completeDelivery(${order.orderid})">Delivered</button>
+                <button class="btn-dispatch btn-failed" onclick="cancelDelivery(${order.orderid})">Cancelled</button>
             </div>
         </div>
     `;
@@ -183,12 +186,10 @@ async function completeDelivery(orderId) {
 }
 
 async function cancelDelivery(orderId) {
-    const reason = prompt('Please enter reason for failed delivery:');
-    if (!reason) return;
-
+    // Diretsong cancel na, no prompt
     const { error } = await supabaseClient
         .from('deliveryorders')
-        .update({ orderstatus: 'Cancelled', cancelreason: reason })
+        .update({ orderstatus: 'Cancelled', cancelreason: 'Cancelled by Rider' })
         .eq('orderid', orderId);
 
     if (error) alert('Error: ' + error.message);
