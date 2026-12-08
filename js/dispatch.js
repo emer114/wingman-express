@@ -51,22 +51,21 @@ function switchView(viewName) {
 // --- Load Orders Data from Supabase ---
 async function loadOrders() {
     // 1. Fetch Active Delivery assigned to THIS rider
-    const { data: active } = await supabaseClient
+    const { data: activeList } = await supabaseClient
         .from('deliveryorders')
         .select('*')
         .eq('assignedriderid', currentStaff.staffid)
-        .in('orderstatus', ['Out for Delivery', 'In Preparation']) // Dinagdagan natin
-        .maybeSingle();
+        .in('orderstatus', ['Out for Delivery', 'In Preparation']);
 
-    // 2. Fetch Available Orders (Orders that are ready for pickup)
-    // Palitan natin ang orderstatus na hinahanap
+    // 2. Fetch Available Orders (Orders that are 'Out for Delivery' but no rider assigned)
+    // Sinuportahan din natin ang 'Pending Delivery' kung sakaling gusto mong kunin ng rider agad
     const { data: available } = await supabaseClient
         .from('deliveryorders')
         .select('*')
-        .in('orderstatus', ['Pending Delivery', 'In Preparation']) // Dito makikita ng rider ang new orders
+        .in('orderstatus', ['Out for Delivery', 'Pending Delivery'])
         .is('assignedriderid', null);
 
-    // 3. Fetch History... (Ito ay ok na)
+    // 3. History
     const { data: history } = await supabaseClient
         .from('deliveryorders')
         .select('*')
@@ -74,9 +73,10 @@ async function loadOrders() {
         .in('orderstatus', ['Completed', 'Cancelled'])
         .order('updatedat', { ascending: false });
 
-    renderActive(active);
-    renderAvailable(available);
-    renderHistory(history);
+
+    renderActive(activeList && activeList.length > 0 ? activeList[0] : null);
+    renderAvailable(available || []);
+    renderHistory(history || []);
 }
 
 // --- Render Active Delivery ---
