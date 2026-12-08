@@ -312,18 +312,22 @@ function closeCustomerSidebar() {
 }
 
 function switchCustomerView(viewType) {
-    closeCustomerSidebar();
-    const mainLayout = document.querySelector('.main-layout');
-    const historySection = document.getElementById('historySection');
+    toggleCustomerSidebar(false); // Isara ang sidebar
+    
+    const mainLayout = document.querySelector('.main-layout'); // Ito yung Menu view
+    const historySection = document.getElementById('historySection'); // Ito yung Notifications view
 
-    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    // Alisin ang active highlight sa lahat
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 
     if (viewType === 'menu') {
-        if (mainLayout) mainLayout.style.display = 'flex';
-        if (historySection) historySection.style.display = 'none';
+        document.getElementById('navMenu').classList.add('active');
+        mainLayout.style.setProperty('display', 'flex', 'important'); // Ipakita Menu
+        historySection.style.setProperty('display', 'none', 'important'); // Itago Notifications
     } else if (viewType === 'history') {
-        if (mainLayout) mainLayout.style.display = 'none';
-        if (historySection) historySection.style.display = 'block';
+        document.getElementById('navHistory').classList.add('active');
+        mainLayout.style.setProperty('display', 'none', 'important'); // Itago Menu (Very important!)
+        historySection.style.setProperty('display', 'block', 'important'); // Ipakita Notifications
         loadCustomerHistoryView();
     }
 }
@@ -405,22 +409,40 @@ document.getElementById('menuToggleBtn').addEventListener('click', () => toggleC
 document.getElementById('sidebarOverlay').addEventListener('click', () => toggleCustomerSidebar(false));
 
 function switchCustomerView(viewType) {
-    toggleCustomerSidebar(false); // Close sidebar after click
-    const mainLayout = document.querySelector('.main-layout');
+    toggleCustomerSidebar(false); // Isara ang slider pagka-click
+    
+    const menuView = document.getElementById('menuViewSection');
     const historySection = document.getElementById('historySection');
 
-    // Update Highlights
+    // Remove active highlight sa sidebar items
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-    
+
     if (viewType === 'menu') {
         document.getElementById('navMenu').classList.add('active');
-        mainLayout.style.display = 'flex';
-        historySection.style.display = 'none';
+        menuView.style.display = 'flex'; // Ipakita Menu
+        historySection.style.display = 'none'; // Itago Notifications
     } else if (viewType === 'history') {
         document.getElementById('navHistory').classList.add('active');
-        mainLayout.style.display = 'none';
-        historySection.style.display = 'block';
+        menuView.style.display = 'none'; // ITAGO ANG MENU (IMPORTANT!)
+        historySection.style.display = 'block'; // Ipakita Notifications
         loadCustomerHistoryView();
+    }
+}
+
+// Function para itago ang Cart Button kapag bukas ang slider
+function toggleCustomerSidebar(show) {
+    const sidebar = document.getElementById('customerSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const cartBtn = document.getElementById('cartToggle');
+
+    if (show) {
+        sidebar.classList.add('open');
+        overlay.style.display = 'block';
+        if (cartBtn) cartBtn.style.display = 'none'; // Itago ang floating cart
+    } else {
+        sidebar.classList.remove('open');
+        overlay.style.display = 'none';
+        if (cartBtn) cartBtn.style.display = 'flex'; // Ipakita ulit ang floating cart
     }
 }
 
