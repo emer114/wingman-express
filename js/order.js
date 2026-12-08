@@ -277,10 +277,20 @@ async function loadCustomerOrders() {
     }).join('');
 }
 
-// Toggle Cart Logic
-const floatingCartBtn = document.getElementById('floatingCartBtn');
-const traySidebar = document.getElementById('traySidebar');
+// Function para i-update ang badge at listahan
+function updateCartUI() {
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('cartCountBadge').innerText = totalItems;
+    document.getElementById('trayItemCount').innerText = totalItems;
+    
+    // Tawagan ang existing function mo na nagre-render ng items sa cart
+    renderCart(); 
+}
 
-floatingCartBtn.addEventListener('click', () => {
-    traySidebar.style.display = (traySidebar.style.display === 'none') ? 'flex' : 'none';
+// Toggle logic
+document.getElementById('cartToggle').addEventListener('click', () => {
+    const tray = document.getElementById('floatingTray');
+    tray.style.display = (tray.style.display === 'none') ? 'flex' : 'none';
 });
+
+// Siguraduhin na sa 'addToCart' function mo, tinatawag mo ang updateCartUI()
