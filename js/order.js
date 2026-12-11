@@ -275,20 +275,19 @@ function closeCustomerSidebar() {
 }
 
 // --- Tray Toggle ---
-if (cartToggleBtn && floatingTray) {
+// --- Tray Toggle (Fixed) ---
+if (cartToggleBtn) {
     cartToggleBtn.addEventListener('click', () => {
+        // Huwag buksan ang cart kung bukas ang sidebar
+        if (customerSidebar && customerSidebar.classList.contains('open')) return;
 
-        // Prevent opening cart while sidebar is open
-        if (customerSidebar?.classList.contains('open')) {
-            return;
+        const tray = document.getElementById('floatingTray');
+        if (tray) {
+            // I-toggle ang display: 'flex' para bukas, 'none' para sarado
+            tray.style.display = (tray.style.display === 'none' || tray.style.display === '') ? 'flex' : 'none';
         }
-
-        const isHidden = floatingTray.style.display === 'none';
-
-        floatingTray.style.display = isHidden ? 'flex' : 'none';
     });
 }
-
 function escapeHtml(str) { 
     if (!str) return '';
     const div = document.createElement('div'); 
