@@ -7,13 +7,14 @@
 body {
     margin: 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f4f4; /* Light Gray Background */
+    background-color: #ffffff;
     color: #333;
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
+
 
 /* Header */
 .app-header {
@@ -117,53 +118,56 @@ body {
 
 /* Column 1: Category Sidebar (Narrow & Tight) */
 .category-sidebar {
-    width: 150px; /* Reduced width */
-    background-color: #ffffff;
-    border-right: 1px solid #e0e0e0;
-    padding: 15px 5px;
+    width: 115px;
+    min-width: 115px;
+    background-color: #fafafa;
+    border-right: 1px solid #eeeeee;
+    padding: 12px 6px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+    overflow-y: auto;
 }
 
 .category-sidebar h3 {
-    font-size: 11px;
+    font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     color: #999;
-    margin-bottom: 10px;
-    padding-left: 10px;
+    margin: 0 0 8px 6px;
 }
 
 .cat-nav-btn {
-    background: transparent;
-    border: none;
-    color: #555;
-    padding: 10px 12px;
-    text-align: left;
-    border-radius: 8px;
-    font-size: 13px;
+    background: #ffffff;
+    border: 1px solid #ececec;
+    color: #444;
+    padding: 9px 8px;
+    text-align: center;
+    border-radius: 10px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .cat-nav-btn:hover {
-    background-color: #f8f8f8;
+    background-color: #fef9ec;
+    border-color: #e5a93b;
     color: #e5a93b;
 }
 
 .cat-nav-btn.active {
     background-color: #e5a93b;
+    border-color: #e5a93b;
     color: #ffffff;
 }
 
 /* Column 2: Catalog Section (Grid) */
 .catalog-section {
     flex: 1;
-    padding: 20px;
+    padding: 18px 20px 90px;
     overflow-y: auto;
-    background-color: #fcfcfc;
+    background-color: #ffffff;
 }
 
 .catalog-header h2 {
@@ -180,8 +184,8 @@ body {
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
 }
 
 /* Menu Card (White Theme) */
@@ -684,10 +688,16 @@ body {
     justify-content: center !important;
     align-items: center !important;
     font-size: 26px !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.35) !important;
     cursor: pointer !important;
-    z-index: 99999 !important;
+    z-index: 900 !important; /* Mas mababa sa sidebar (99999) at overlay (99998) */
     border: none !important;
+    transition: transform 0.2s ease, opacity 0.2s ease !important;
+}
+
+/* Itatago ang cart button kapag nakabukas ang burger menu o nasa Notifications */
+.my-cart-btn.hidden-cart {
+    display: none !important;
 }
 
 .my-badge {
@@ -817,9 +827,4 @@ body {
 .sidebar-overlay.show {
     display: block;
     opacity: 1;
-}
-
-/* Tago ang floating cart kapag bukas ang slider o nasa history view */
-.my-cart-btn.hidden-cart {
-    display: none !important;
 }

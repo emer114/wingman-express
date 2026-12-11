@@ -247,20 +247,22 @@ window.addEventListener('click', function(e) {
 // --- Open Sidebar ---
 function openCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
-    
-    // I-close ang tray kung bukas ito
+
+    // Isara ang floating tray kung nakabukas
     if (floatingTray) floatingTray.style.display = 'none';
-    
-    // I-hide ang Cart Button
-    if (cartToggleBtn) cartToggleBtn.style.display = 'none'; 
-    
+
+    // Itago ang floating Cart Button gamit ang .hidden-cart (!important)
+    if (cartToggleBtn) cartToggleBtn.classList.add('hidden-cart');
+
     customerSidebar.classList.add('open');
     sidebarOverlay.style.display = 'block';
     setTimeout(() => sidebarOverlay.classList.add('show'), 10);
 }
 
+// --- Close Sidebar ---
 function closeCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
+
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
     setTimeout(() => {
@@ -268,11 +270,14 @@ function closeCustomerSidebar() {
             sidebarOverlay.style.display = 'none';
         }
     }, 300);
+
+    // Ibalik lang ang cart button kung nasa Menu view (hindi sa Notifications)
     const menuView = document.getElementById('menuViewSection');
     if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
         cartToggleBtn.classList.remove('hidden-cart');
     }
 }
+
 
 // --- Tray Toggle ---
 // --- Tray Toggle (Fixed) ---
