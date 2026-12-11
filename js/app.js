@@ -51,16 +51,23 @@ async function handleCustomerLogin(e) {
         .select('*')
         .eq('phonenumber', phone)
         .eq('passwordhash', pass)
-        .single();
+        .limit(1)
+        .maybeSingle();
 
-    if (error || !data) {
-        alert('Login failed! ' + (error?.message || 'Check phone number/password'));
+    if (error) {
+        alert('Login error: ' + error.message);
+        return;
+    }
+
+    if (!data) {
+        alert('Login failed! Incorrect phone number or password.');
         return;
     }
 
     sessionStorage.setItem('wingmanCustomer', JSON.stringify(data));
     window.location.href = 'order.html';
 }
+
 
 async function handleCustomerRegister(e) {
     e.preventDefault();
