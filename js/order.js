@@ -244,28 +244,36 @@ window.addEventListener('click', function(e) {
 });
 
 // --- Load Customer Orders into Notification & Status ---
+// --- Open Sidebar ---
+function openCustomerSidebar() {
+    if (!customerSidebar || !sidebarOverlay) return;
+    
+    // I-close ang tray kung bukas ito
+    if (floatingTray) floatingTray.style.display = 'none';
+    
+    // I-hide ang Cart Button
+    if (cartToggleBtn) cartToggleBtn.style.display = 'none'; 
+    
+    customerSidebar.classList.add('open');
+    sidebarOverlay.style.display = 'block';
+    setTimeout(() => sidebarOverlay.classList.add('show'), 10);
+}
+
 function closeCustomerSidebar() {
     if (!customerSidebar || !sidebarOverlay) return;
-
     customerSidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
-
-    if (cartToggleBtn) {
-        cartToggleBtn.style.display = 'flex';
-    }
-
     setTimeout(() => {
         if (!customerSidebar.classList.contains('open')) {
             sidebarOverlay.style.display = 'none';
         }
     }, 300);
-
     const menuView = document.getElementById('menuViewSection');
-
-    if (menuView && menuView.style.display !== 'none') {
-        cartToggleBtn?.classList.remove('hidden-cart');
+    if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
+        cartToggleBtn.classList.remove('hidden-cart');
     }
 }
+
 // --- Tray Toggle ---
 if (cartToggleBtn && floatingTray) {
     cartToggleBtn.addEventListener('click', () => {
@@ -291,22 +299,6 @@ function escapeHtml(str) {
 // --- RIGHT SIDEBAR & VIEW SWITCHING LOGIC (SINGLE DEFINITION) ---
 
 
-// Close sidebar
-function closeCustomerSidebar() {
-    if (!customerSidebar || !sidebarOverlay) return;
-    customerSidebar.classList.remove('open');
-    sidebarOverlay.classList.remove('show');
-    setTimeout(() => {
-        if (!customerSidebar.classList.contains('open')) {
-            sidebarOverlay.style.display = 'none';
-        }
-    }, 300);
-    
-    const menuView = document.getElementById('menuViewSection');
-    if (cartToggleBtn && menuView && menuView.style.display !== 'none') {
-        cartToggleBtn.classList.remove('hidden-cart');
-    }
-}
 
 // Switch between Menu and History views
 function switchCustomerView(viewType) {
