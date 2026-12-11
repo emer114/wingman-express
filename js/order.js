@@ -46,7 +46,79 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadCustomerOrders();
     updateSidebarNotifCount();
     setInterval(updateSidebarNotifCount, 10000);
+
+    // Push state sa history para maharang ang accidental Back button
+    history.pushState({ page: 'order' }, '', window.location.href);
 });
+
+// --- Top Notification Banner (Message or Confirmation) ---
+function showTopNotif(message, withConfirm = false) {
+    let banner = document.getElementById('topBackNotif');
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'topBackNotif';
+        banner.style.cssText = `
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222222;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        `;
+        document.body.appendChild(banner);
+    }
+
+    clearTimeout(banner._hideTimer);
+
+    if (withConfirm) {
+        banner.style.background = '#1f2937';
+        banner.innerHTML = `
+            <span>${message}</span>
+            <button id="confirmBackBtn" style="background:#e74c3c; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px;">Yes, Logout</button>
+            <button id="cancelBackBtn" style="background:#e5a93b; color:#111; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px;">Stay</button>
+        `;
+
+        document.getElementById('confirmBackBtn').onclick = () => {
+            sessionStorage.removeItem('wingmanCustomer');
+            window.location.href = 'index.html';
+        };
+
+        document.getElementById('cancelBackBtn').onclick = () => {
+            banner.style.opacity = '0';
+            setTimeout(() => { banner.style.display = 'none'; }, 250);
+        };
+    } else {
+        banner.style.background = '#28a745';
+        banner.textContent = message;
+        banner._hideTimer = setTimeout(() => {
+            banner.style.opacity = '0';
+            setTimeout(() => { banner.style.display = 'none'; }, 250);
+        }, 3000);
+    }
+
+    banner.style.display = 'flex';
+    requestAnimationFrame(() => {
+        banner.style.opacity = '1';
+    });
+}
+
+// Harangin ang browser Back button at magtanong sa top notification
+window.addEventListener('popstate', () => {
+    history.pushState({ page: 'order' }, '', window.location.href);
+    showTopNotif('⚠️ Are you sure you want to go back to the Login Portal?', true);
+});
+
 // Ilagay ang function na 'to sa order.js
 async function loadCustomerOrders() {
     const { data, error } = await supabaseClient

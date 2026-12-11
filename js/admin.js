@@ -23,6 +23,72 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.getElementById('adminName').textContent = currentAdmin.username;
     loadDashboardStats();
+
+    // Clear session kapag pinindot ang Logout link sa sidebar
+    const logoutLink = document.querySelector('a[href="index.html"]');
+    if (logoutLink) {
+        logoutLink.addEventListener('click', () => {
+            sessionStorage.removeItem('wingmanStaff');
+        });
+    }
+
+    // Harangin ang accidental Back button
+    history.pushState({ page: 'admin' }, '', window.location.href);
+});
+
+// --- Top Confirmation Notification (Pag nag-Back papuntang Login Portal) ---
+function showTopConfirmNotif(message) {
+    let banner = document.getElementById('topBackNotif');
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'topBackNotif';
+        banner.style.cssText = `
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        `;
+        document.body.appendChild(banner);
+    }
+
+    banner.innerHTML = `
+        <span>${message}</span>
+        <button id="confirmBackBtn" style="background:#e74c3c; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px;">Yes, Logout</button>
+        <button id="cancelBackBtn" style="background:#e5a93b; color:#111; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px;">Stay</button>
+    `;
+
+    document.getElementById('confirmBackBtn').onclick = () => {
+        sessionStorage.removeItem('wingmanStaff');
+        window.location.href = 'index.html';
+    };
+
+    document.getElementById('cancelBackBtn').onclick = () => {
+        banner.style.opacity = '0';
+        setTimeout(() => { banner.style.display = 'none'; }, 250);
+    };
+
+    banner.style.display = 'flex';
+    requestAnimationFrame(() => {
+        banner.style.opacity = '1';
+    });
+}
+
+window.addEventListener('popstate', () => {
+    history.pushState({ page: 'admin' }, '', window.location.href);
+    showTopConfirmNotif('⚠️ Are you sure you want to go back to the Login Portal?');
 });
 
 // --- View Switcher ---
